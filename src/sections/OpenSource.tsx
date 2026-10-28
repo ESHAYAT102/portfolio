@@ -5,7 +5,7 @@ export default function OpenSource() {
     {
       name: "Horizon",
       description: "Contributing: fixing bugs and adding features",
-      link: "https://github.com/ludovic111/horizon",
+      link: "https://github.com/horizon-rust/horizon",
     },
     {
       name: "Confetti",
