@@ -95,7 +95,7 @@ export default function Photography() {
             </h2>
             <a
               className="hover:underline active:text-ctp-subtext0 transition-colors duration-150"
-              href="https://github.com/ESHAYAT102/gallery"
+              href="https://gitlab.eshayat.com/eshayat/gallery"
               target="blank"
             >
               Download

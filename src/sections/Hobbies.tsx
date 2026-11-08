@@ -6,7 +6,7 @@ const hobbies = [
   "Ricing Linux",
   "Homelabing",
   "Self-hosting",
-  "Watching Formula 1",
+  "Formula 1",
   "Listening to music",
   "Solving Rubik's Cubes",
 ];

@@ -27,7 +27,7 @@ const stackGroups = [
   {
     title: "Shipping",
     description: "Keeping projects versioned, deployed, and maintainable.",
-    tools: ["Git & GitHub", "Vercel", "Docker"],
+    tools: ["Git & GitLab", "Vercel", "Docker"],
   },
   {
     title: "Design & Planning",

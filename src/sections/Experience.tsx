@@ -4,6 +4,11 @@ export default function Experience() {
   const experiences = [
     {
       role: "Designer & Developer",
+      company: "Nooreyah",
+      duration: "2021 - Present",
+    },
+    {
+      role: "Designer & Developer",
       company: "Royal Baking BD",
       duration: "2021 - Present",
     },

@@ -2,69 +2,71 @@ import { FluidItem } from "@/components/FluidItem";
 
 export default function Projects() {
   const projects = [
-  {
-    name: "Xenon",
-    description: "GitHub with Raycast and Twitter",
-    link: "https://xenon.eshayat.com",
-  },
-  {
-    name: "Argus",
-    description: "env manager right in your terminal",
-    link: "https://github.com/ESHAYAT102/argus",
-  },
-  {
-    name: "ESYT",
-    description: "Automated React project scaffolding tool",
-    link: "https://esyt.eshayat.com",
-  },
-  {
-    name: "Glitter",
-    description: "Web based terminal emulator",
-    link: "https://github.com/ESHAYAT102/glitter",
-  },
-   {
-    name: "MarkDown",
-    description: "Markdown preview utility tool",
-    link: "https://markdown.eshayat.com",
-  },
-  {
-    name: "Skater",
-    description: "TUI for skate (by Charm)",
-    link: "https://github.com/ESHAYAT102/skater",
-  },
-  {
-    name: "Milo",
-    description: "CLI email client (for Resend)",
-    link: "https://github.com/ESHAYAT102/milo",
-  },
-  {
-    name: "Moonify",
-    description: "CLI moon phase calendar",
-    link: "https://github.com/ESHAYAT102/moonify",
-  },
-  {
-    name: "Archon",
-    description: "Automated setup script for Omarchy",
-    link: "https://github.com/ESHAYAT102/archon",
-  },
-  {
-    name: "Royal Baking BD",
-    description: "Website for a baking company",
-    link: "https://royalbakingbd.com",
-  },
-  {
-    name: "Nooreyah",
-    description: "Website for a clothing store",
-    link: "https://nooreyah.com",
-  },
- ];
+    {
+      name: "Xenon",
+      description: "GitHub with Raycast and Twitter",
+      link: "https://xenon.eshayat.com",
+    },
+    {
+      name: "Argus",
+      description: "env manager right in your terminal",
+      link: "https://gitlab.eshayat.com/eshayat/argus",
+    },
+    {
+      name: "ESYT",
+      description: "Automated React project scaffolding tool",
+      link: "https://esyt.eshayat.com",
+    },
+    {
+      name: "Glitter",
+      description: "Web based terminal emulator",
+      link: "https://gitlab.eshayat.com/eshayat/glitter",
+    },
+    {
+      name: "MarkDown",
+      description: "Markdown preview utility tool",
+      link: "https://markdown.eshayat.com",
+    },
+    {
+      name: "Skater",
+      description: "TUI for skate (by Charm)",
+      link: "https://gitlab.eshayat.com/eshayat/skater",
+    },
+    {
+      name: "Milo",
+      description: "CLI email client (for Resend)",
+      link: "https://gitlab.eshayat.com/eshayat/milo",
+    },
+    {
+      name: "Moonify",
+      description: "CLI moon phase calendar",
+      link: "https://gitlab.eshayat.com/eshayat/moonify",
+    },
+    {
+      name: "Archon",
+      description: "Automated setup script for Omarchy",
+      link: "https://gitlab.eshayat.com/eshayat/archon",
+    },
+    {
+      name: "Royal Baking BD",
+      description: "Website for a baking company",
+      link: "https://royalbakingbd.com",
+    },
+    {
+      name: "Nooreyah",
+      description: "Website for a clothing store",
+      link: "https://nooreyah.com",
+    },
+  ];
 
   return (
     <div>
       <div className="w-screen min-[1000px]:w-full flex justify-center align-middle items-center">
         <div className="mx-0 min-[1000px]:mx-30 min-[1600px]:mx-38 w-full border-b border-l-0 min-[1000px]:border-l border-r-0 min-[1000px]:border-r border-ctp-surface1">
           <div className="px-4 min-[1000px]:px-20 py-20">
-            <div><p className="font-bold">Projects</p></div>
+            <div>
+              <p className="font-bold">Projects</p>
+            </div>
             <div className="mt-12">
               {projects.map((project, index) => (
                 <FluidItem

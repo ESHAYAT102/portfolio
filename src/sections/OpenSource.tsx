@@ -3,54 +3,54 @@ import { FluidItem } from "@/components/FluidItem";
 export default function OpenSource() {
   const contributions = [
     {
-      name: "Horizon",
-      description: "Contributing: fixing bugs and adding features",
-      link: "https://github.com/horizon-rust/horizon",
+      name: "Better Horizon",
+      description: "The Horizon launcher for Minecraft, but better",
+      link: "https://gitlab.eshayat.com/eshayat/better-horizon",
     },
     {
       name: "Confetti",
       description: "Raycast style confetti for Omarchy",
-      link: "https://github.com/ESHAYAT102/confetti-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/confetti-omarchy-plugin",
     },
     {
       name: "AJAZZ Keyboard",
       description: "AJAZZ keyboard driver for Omarchy",
-      link: "https://github.com/ESHAYAT102/ajazz-keyboard-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/ajazz-keyboard-omarchy-plugin",
     },
     {
       name: "Notification Center",
       description: "Notification center in the Omarchy menu bar",
-      link: "https://github.com/ESHAYAT102/notification-center-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/notification-center-omarchy-plugin",
     },
     {
       name: "Omicon",
       description: "Change your app icons on Omarchy",
-      link: "https://github.com/ESHAYAT102/omicon-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/omicon-omarchy-plugin",
     },
     {
       name: "Orbit",
       description: "Talk to your AI agent in a fun way on Omarchy",
-      link: "https://github.com/ESHAYAT102/orbit-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/orbit-omarchy-plugin",
     },
     {
       name: "OmaWispr",
       description: "Minimal HUD for Voxtype on Omarchy",
-      link: "https://github.com/ESHAYAT102/omawispr-omarchy-plugin",
+      link: "https://gitlab.eshayat.com/eshayat/omawispr-omarchy-plugin",
     },
     {
       name: "Vicinae Confetti Extension",
       description: "Confetti extension for Vicinae",
-      link: "https://github.com/ESHAYAT102/vicinae-confetti-extension",
+      link: "https://gitlab.eshayat.com/eshayat/vicinae-confetti-extension",
     },
     {
       name: "Vicinae Codex Extension",
       description: "Codex extension for Vicinae",
-      link: "https://github.com/ESHAYAT102/vicinae-codex-extension",
+      link: "https://gitlab.eshayat.com/eshayat/vicinae-codex-extension",
     },
     {
       name: "Catppuccin theme",
       description: "Sleek Catppuccin mocha theme for Omarchy",
-      link: "https://github.com/ESHAYAT102/omarchy-catppuccin-mocha-theme",
+      link: "https://gitlab.eshayat.com/eshayat/omarchy-catppuccin-mocha-theme",
     },
   ];
 
@@ -58,7 +58,9 @@ export default function OpenSource() {
     <div className="w-screen min-[1000px]:w-full flex justify-center align-middle items-center">
       <div className="mx-0 min-[1000px]:mx-30 min-[1600px]:mx-38 w-full border-b border-l-0 min-[1000px]:border-l border-r-0 min-[1000px]:border-r border-ctp-surface1">
         <div className="px-4 min-[1000px]:px-20 py-20">
-          <div><p className="font-bold">Open Source Contributions</p></div>
+          <div>
+            <p className="font-bold">Open Source Contributions</p>
+          </div>
           <div className="mt-12">
             {contributions.map((contribution, index) => (
               <FluidItem

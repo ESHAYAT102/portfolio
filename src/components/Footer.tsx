@@ -1,4 +1,3 @@
-
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -17,13 +16,13 @@ export default function Footer() {
               </a>
               <a
                 className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 border-b min-[760px]:border-b-0 min-[760px]:border-r border-ctp-surface1 transition-colors duration-150"
-                href="https://github.com/ESHAYAT102"
+                href="https://gitlab.eshayat.com/eshayat"
                 target="blank"
               >
                 GitHub
               </a>
               <a
-                className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 min-[760px]:border-r-0 min-[760px]:border-b-0 min-[760px]:border-r border-ctp-surface1 transition-colors duration-150"
+                className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 min-[760px]:border-r-0 min-[760px]:border-b-0 border-ctp-surface1 transition-colors duration-150"
                 href="https://x.com/Esh_ayat"
                 target="blank"
               >

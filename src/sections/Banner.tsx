@@ -1,9 +1,4 @@
-import {
-  Suspense,
-  useEffect,
-  useState,
-  type CSSProperties,
-} from "react";
+import { Suspense, useEffect, useState, type CSSProperties } from "react";
 
 import {
   GitHubContributions,
@@ -17,8 +12,8 @@ const githubContributions = fetch(
 )
   .then(async (response) =>
     response.ok
-      ? ((await response.json()) as { contributions?: Activity[] })
-          .contributions ?? []
+      ? (((await response.json()) as { contributions?: Activity[] })
+          .contributions ?? [])
       : [],
   )
   .catch(() => []);
@@ -156,186 +151,210 @@ export default function Banner() {
       <div className="w-screen min-[1000px]:w-full flex justify-center align-middle items-center">
         <div className="mx-0 min-w-0 min-[1000px]:mx-30 min-[1600px]:mx-38 w-full border-b border-l-0 min-[1000px]:border-l border-r-0 min-[1000px]:border-r border-ctp-surface1">
           <div className="min-w-0 px-4 min-[1000px]:px-20 pt-10 pb-20 min-[760px]:py-20">
-            <div><p><span className="text-ctp-subtext0">Linux nerd</span> && <span className="text-ctp-subtext0">Developer</span> && <span className="text-ctp-subtext0">Designer</span></p></div>
-            <div><h1 className="text-3xl font-semibold mt-10">
-              Hi there!
-              <br /> I'm <button
-                className={`underline ${tooltipButtonClass}`}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("eshayat", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("eshayat", event.currentTarget)
-                }
-              >
-                Eshayat
-                <span
-                  className={getTooltipClass("eshayat")}
-                  style={getTooltipStyle("eshayat")}
-                  data-tooltip-content
+            <div>
+              <p>
+                <span className="text-ctp-subtext0">Linux nerd</span> &&{" "}
+                <span className="text-ctp-subtext0">Developer</span> &&{" "}
+                <span className="text-ctp-subtext0">Designer</span>
+              </p>
+            </div>
+            <div>
+              <h1 className="text-3xl font-semibold mt-10">
+                Hi there!
+                <br /> I'm{" "}
+                <button
+                  className={`underline ${tooltipButtonClass}`}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("eshayat", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("eshayat", event.currentTarget)
+                  }
                 >
-                 Eshayat Al-Wasiu
-                </span>
-              </button>.
-            </h1></div>
-            <div><p className="text-ctp-subtext0 mt-4">
-              Currently maintaining personal{" "}
-              <button
-                className={tooltipButtonClass}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("foss", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("foss", event.currentTarget)
-                }
-              >
-                FOSS
-                <span
-                  className={getTooltipClass("foss")}
-                  style={getTooltipStyle("foss")}
-                  data-tooltip-content
-                >
-                  Free and Open Source Software
-                </span>
-              </button>{" "}
-              projects like {" "}
-              <a
-                className="text-ctp-text hover:underline active:text-ctp-subtext0 transition-colors duration-150"
-                href="https://xenon.eshayat.com"
-                target="blank"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("xenon", event, true)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("xenon", event.currentTarget)
-                }
-              >
-                <span className="relative group">
-                  <span className="text-ctp-text">Xenon</span>
+                  Eshayat
                   <span
-                    className={getTooltipClass("xenon")}
-                    style={getTooltipStyle("xenon")}
+                    className={getTooltipClass("eshayat")}
+                    style={getTooltipStyle("eshayat")}
                     data-tooltip-content
                   >
-                    GitHub, but better
+                    Eshayat Al-Wasiu
                   </span>
-                </span>
-              </a>{" "}
-              & <a
-                className="text-ctp-text hover:underline active:text-ctp-subtext0 transition-colors duration-150"
-                href="https://github.com/ESHAYAT102/archon"
-                target="blank"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("archon", event, true)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("archon", event.currentTarget)
-                }
-              >
-                <span className="relative group">
-                  <span className="text-ctp-text">Archon</span>
+                </button>
+                .
+              </h1>
+            </div>
+            <div>
+              <p className="text-ctp-subtext0 mt-4">
+                Currently maintaining personal{" "}
+                <button
+                  className={tooltipButtonClass}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("foss", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("foss", event.currentTarget)
+                  }
+                >
+                  FOSS
                   <span
-                    className={getTooltipClass("archon")}
-                    style={getTooltipStyle("archon")}
+                    className={getTooltipClass("foss")}
+                    style={getTooltipStyle("foss")}
                     data-tooltip-content
                   >
-                    One command to set up Omarchy
+                    Free and Open Source Software
                   </span>
-                </span>
-              </a>.
-            </p></div>
+                </button>{" "}
+                projects like{" "}
+                <a
+                  className="text-ctp-text hover:underline active:text-ctp-subtext0 transition-colors duration-150"
+                  href="https://xenon.eshayat.com"
+                  target="blank"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("xenon", event, true)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("xenon", event.currentTarget)
+                  }
+                >
+                  <span className="relative group">
+                    <span className="text-ctp-text">Xenon</span>
+                    <span
+                      className={getTooltipClass("xenon")}
+                      style={getTooltipStyle("xenon")}
+                      data-tooltip-content
+                    >
+                      GitHub, but better
+                    </span>
+                  </span>
+                </a>{" "}
+                &{" "}
+                <a
+                  className="text-ctp-text hover:underline active:text-ctp-subtext0 transition-colors duration-150"
+                  href="https://gitlab.eshayat.com/eshayat/archon"
+                  target="blank"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("archon", event, true)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("archon", event.currentTarget)
+                  }
+                >
+                  <span className="relative group">
+                    <span className="text-ctp-text">Archon</span>
+                    <span
+                      className={getTooltipClass("archon")}
+                      style={getTooltipStyle("archon")}
+                      data-tooltip-content
+                    >
+                      One command to set up Omarchy
+                    </span>
+                  </span>
+                </a>
+                .
+              </p>
+            </div>
             <br />
-            <div><p className="text-ctp-subtext0">
-              Hey! I'm a {currentYear - 2010}{" "}
-              <button
-                className={tooltipButtonClass}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("age", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("age", event.currentTarget)
-                }
-              >
-                y/o
-                <span
-                  className={getTooltipClass("age")}
-                  style={getTooltipStyle("age")}
-                  data-tooltip-content
+            <div>
+              <p className="text-ctp-subtext0">
+                Hey! I'm a {currentYear - 2010}{" "}
+                <button
+                  className={tooltipButtonClass}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("age", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("age", event.currentTarget)
+                  }
                 >
-                  years old
-                </span>
-              </button>{" "}
-              programmer and Linux nerd based in <LocationTooltip />.
-              Computers have fascinated me for as long as I can remember. Like,{" "}
-              <button
-                className={tooltipButtonClass}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("wdym", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("wdym", event.currentTarget)
-                }
-              >
-                wdym
-                <span
-                  className={getTooltipClass("wdym")}
-                  style={getTooltipStyle("wdym")}
-                  data-tooltip-content
+                  y/o
+                  <span
+                    className={getTooltipClass("age")}
+                    style={getTooltipStyle("age")}
+                    data-tooltip-content
+                  >
+                    years old
+                  </span>
+                </button>{" "}
+                programmer and Linux nerd based in <LocationTooltip />.
+                Computers have fascinated me for as long as I can remember.
+                Like,{" "}
+                <button
+                  className={tooltipButtonClass}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("wdym", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("wdym", event.currentTarget)
+                  }
                 >
-                  what do you mean
-                </span>
-              </button>{" "}
-              I can tell a box made of metal what to do and it just... does
-              it? Before code, there was MS Paint; years of drawing as a kid
-              probably shaped my eye for design. That same curiosity eventually
-              turned into programming. These days, most of my time goes into
-              building tools for the developer community and maybe making the
-              world a better place,{" "}
-              <button
-                className={tooltipButtonClass}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("ig", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("ig", event.currentTarget)
-                }
-              >
-                ig
-                <span
-                  className={getTooltipClass("ig")}
-                  style={getTooltipStyle("ig")}
-                  data-tooltip-content
+                  wdym
+                  <span
+                    className={getTooltipClass("wdym")}
+                    style={getTooltipStyle("wdym")}
+                    data-tooltip-content
+                  >
+                    what do you mean
+                  </span>
+                </button>{" "}
+                I can tell a box made of metal what to do and it just... does
+                it? Before code, there was MS Paint; years of drawing as a kid
+                probably shaped my eye for design. That same curiosity
+                eventually turned into programming. These days, most of my time
+                goes into building tools for the developer community and maybe
+                making the world a better place,{" "}
+                <button
+                  className={tooltipButtonClass}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("ig", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("ig", event.currentTarget)
+                  }
                 >
-                  I guess
-                </span>
-              </button>{" "} :)
-            </p></div>
+                  ig
+                  <span
+                    className={getTooltipClass("ig")}
+                    style={getTooltipStyle("ig")}
+                    data-tooltip-content
+                  >
+                    I guess
+                  </span>
+                </button>{" "}
+                :)
+              </p>
+            </div>
             <br />
-            <div><p className="text-ctp-subtext0">
-              I use Arch <button
-                className={tooltipButtonClass}
-                type="button"
-                data-tooltip-trigger
-                onClick={(event) => showTooltipOnTouch("btw", event)}
-                onMouseEnter={(event) =>
-                  updateTooltipAlignment("btw", event.currentTarget)
-                }
-              >
-                btw
-                <span
-                  className={getTooltipClass("btw")}
-                  style={getTooltipStyle("btw")}
-                  data-tooltip-content
+            <div>
+              <p className="text-ctp-subtext0">
+                I use Arch{" "}
+                <button
+                  className={tooltipButtonClass}
+                  type="button"
+                  data-tooltip-trigger
+                  onClick={(event) => showTooltipOnTouch("btw", event)}
+                  onMouseEnter={(event) =>
+                    updateTooltipAlignment("btw", event.currentTarget)
+                  }
                 >
-                  by the way
-                </span>
-              </button>...
-            </p></div>
-           <div><Suspense fallback={<GitHubContributionsFallback />}>
-              <GitHubContributions
-                className="mt-12 min-w-0 w-full"
-                contributions={githubContributions}
-                githubProfileUrl="https://github.com/ESHAYAT102"
-              />
-            </Suspense></div>
+                  btw
+                  <span
+                    className={getTooltipClass("btw")}
+                    style={getTooltipStyle("btw")}
+                    data-tooltip-content
+                  >
+                    by the way
+                  </span>
+                </button>
+                ...
+              </p>
+            </div>
+            <div>
+              <Suspense fallback={<GitHubContributionsFallback />}>
+                <GitHubContributions
+                  className="mt-12 min-w-0 w-full"
+                  contributions={githubContributions}
+                  githubProfileUrl="https://gitlab.eshayat.com/eshayat"
+                />
+              </Suspense>
+            </div>
           </div>
         </div>
       </div>

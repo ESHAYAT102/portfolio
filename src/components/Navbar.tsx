@@ -12,7 +12,7 @@ export default function Navbar() {
             <div className="hidden min-[760px]:flex font-normal gap-6 justify-center align-middle items-center">
               <a
                 className="fluid-control hover:underline active:text-ctp-subtext0 transition-colors duration-150"
-                href="https://github.com/ESHAYAT102"
+                href="https://gitlab.eshayat.com/eshayat"
                 target="blank"
               >
                 GitHub
