@@ -18,11 +18,6 @@ export default function Projects() {
       link: "https://esyt.eshayat.com",
     },
     {
-      name: "Glitter",
-      description: "Web based terminal emulator",
-      link: "https://gitlab.eshayat.com/eshayat/glitter",
-    },
-    {
       name: "MarkDown",
       description: "Markdown preview utility tool",
       link: "https://markdown.eshayat.com",
