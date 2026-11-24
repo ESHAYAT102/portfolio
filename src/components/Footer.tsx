@@ -1,3 +1,5 @@
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -14,13 +16,20 @@ export default function Footer() {
               >
                 Contact (email)
               </a>
-              <a
-                className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 border-b min-[760px]:border-b-0 min-[760px]:border-r border-ctp-surface1 transition-colors duration-150"
-                href="https://gitlab.eshayat.com/eshayat"
-                target="blank"
-              >
-                GitHub
-              </a>
+              <Tooltip>
+                <TooltipTrigger render={
+                  <a
+                    className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 border-b min-[760px]:border-b-0 min-[760px]:border-r border-ctp-surface1 transition-colors duration-150"
+                    href="https://gitlab.eshayat.com/eshayat"
+                    target="blank"
+                  >
+                    GitHub
+                  </a>
+                } />
+                <TooltipContent className="rounded-none border-0 bg-ctp-surface0/80 px-3 py-2 text-sm text-ctp-text shadow-none backdrop-blur-sm [&>[data-side]]:hidden motion-reduce:animate-none">
+                  No GitHub, it's self-hosted GitLab
+                </TooltipContent>
+              </Tooltip>
               <a
                 className="col-span-1 hover:underline hover:bg-ctp-surface0/80 active:text-ctp-subtext0 py-8 min-[760px]:border-r-0 min-[760px]:border-b-0 border-ctp-surface1 transition-colors duration-150"
                 href="https://x.com/Esh_ayat"
