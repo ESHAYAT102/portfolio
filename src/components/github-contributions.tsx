@@ -66,21 +66,14 @@ export function GitHubContributions({
           {({ totalCount, year }) => (
             <div className="whitespace-normal text-muted-foreground">
               {totalCount.toLocaleString("en")} contributions in {year} on{" "}
-              <Tooltip>
-                <TooltipTrigger render={
-                  <a
-                    className="text-foreground link-underline"
-                    href={githubProfileUrl}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    GitHub
-                  </a>
-                } />
-                <TooltipContent className="rounded-none border-0 bg-ctp-surface0/80 px-3 py-2 text-sm text-ctp-text shadow-none backdrop-blur-sm [&>[data-side]]:hidden motion-reduce:animate-none">
-                  No GitHub, it's self-hosted GitLab
-                </TooltipContent>
-              </Tooltip>
+              <a
+                className="text-foreground link-underline"
+                href={githubProfileUrl}
+                target="_blank"
+                rel="noopener"
+              >
+                GitHub
+              </a>
               .
             </div>
           )}
