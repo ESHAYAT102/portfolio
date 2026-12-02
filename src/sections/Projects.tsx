@@ -10,7 +10,7 @@ export default function Projects() {
     {
       name: "Argus",
       description: "env manager right in your terminal",
-      link: "https://gitlab.eshayat.com/eshayat/argus",
+      link: "https://get.eshayat.com/argus",
     },
     {
       name: "ESYT",
@@ -25,22 +25,22 @@ export default function Projects() {
     {
       name: "Skater",
       description: "TUI for skate (by Charm)",
-      link: "https://gitlab.eshayat.com/eshayat/skater",
+      link: "https://get.eshayat.com/skater",
     },
     {
       name: "Milo",
       description: "CLI email client (for Resend)",
-      link: "https://gitlab.eshayat.com/eshayat/milo",
+      link: "https://get.eshayat.com/milo",
     },
     {
       name: "Moonify",
       description: "CLI moon phase calendar",
-      link: "https://gitlab.eshayat.com/eshayat/moonify",
+      link: "https://get.eshayat.com/moonify",
     },
     {
       name: "Archon",
       description: "Automated setup script for Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/archon",
+      link: "https://get.eshayat.com/archon",
     },
     {
       name: "Royal Baking BD",

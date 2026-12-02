@@ -5,52 +5,52 @@ export default function OpenSource() {
     {
       name: "Better Horizon",
       description: "The Horizon launcher for Minecraft, but better",
-      link: "https://gitlab.eshayat.com/eshayat/better-horizon",
+      link: "https://github.com/ESHAYAT102/better-horizon",
     },
     {
       name: "Confetti",
       description: "Raycast style confetti for Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/confetti-omarchy-plugin",
+      link: "https://get.eshayat.com/confetti-omarchy-plugin",
     },
     {
       name: "AJAZZ Keyboard",
       description: "AJAZZ keyboard driver for Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/ajazz-keyboard-omarchy-plugin",
+      link: "https://get.eshayat.com/ajazz-keyboard-omarchy-plugin",
     },
     {
       name: "Notification Center",
       description: "Notification center in the Omarchy menu bar",
-      link: "https://gitlab.eshayat.com/eshayat/notification-center-omarchy-plugin",
+      link: "https://get.eshayat.com/notification-center-omarchy-plugin",
     },
     {
       name: "Omicon",
       description: "Change your app icons on Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/omicon-omarchy-plugin",
+      link: "https://get.eshayat.com/omicon-omarchy-plugin",
     },
     {
       name: "Orbit",
       description: "Talk to your AI agent in a fun way on Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/orbit-omarchy-plugin",
+      link: "https://get.eshayat.com/orbit-omarchy-plugin",
     },
     {
       name: "OmaWispr",
       description: "Minimal HUD for Voxtype on Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/omawispr-omarchy-plugin",
+      link: "https://get.eshayat.com/omawispr-omarchy-plugin",
     },
     {
       name: "Vicinae Confetti Extension",
       description: "Confetti extension for Vicinae",
-      link: "https://gitlab.eshayat.com/eshayat/vicinae-confetti-extension",
+      link: "https://get.eshayat.com/vicinae-confetti-extension",
     },
     {
       name: "Vicinae Codex Extension",
       description: "Codex extension for Vicinae",
-      link: "https://gitlab.eshayat.com/eshayat/vicinae-codex-extension",
+      link: "https://get.eshayat.com/vicinae-codex-extension",
     },
     {
       name: "Catppuccin theme",
       description: "Sleek Catppuccin mocha theme for Omarchy",
-      link: "https://gitlab.eshayat.com/eshayat/omarchy-catppuccin-mocha-theme",
+      link: "https://get.eshayat.com/omarchy-catppuccin-mocha-theme",
     },
   ];
 
