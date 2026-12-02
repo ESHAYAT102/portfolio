@@ -4,7 +4,7 @@ export default function Projects() {
   const projects = [
     {
       name: "eshOS",
-      description: "Arch Linux with a Hyprland desktop built around the island",
+      description: "Arch Linux with an island desktop",
       link: "https://get.eshayat.com/eshos",
     },
     {
