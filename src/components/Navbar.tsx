@@ -1,5 +1,3 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-
 export default function Navbar() {
   return (
     <div className="pb-22">
@@ -12,20 +10,14 @@ export default function Navbar() {
               </a>
             </div>
             <div className="hidden min-[760px]:flex font-normal gap-6 justify-center align-middle items-center">
-              <Tooltip>
-                <TooltipTrigger render={
-                  <a
-                    className="fluid-control hover:underline active:text-ctp-subtext0 transition-colors duration-150"
-                    href="https://gitlab.eshayat.com/eshayat"
-                    target="blank"
-                  >
-                    GitHub
-                  </a>
-                } />
-                <TooltipContent side="bottom" className="rounded-none border-0 bg-ctp-surface0/80 px-3 py-2 text-sm text-ctp-text shadow-none backdrop-blur-sm [&>[data-side]]:hidden motion-reduce:animate-none">
-                  No GitHub, it's self-hosted GitLab
-                </TooltipContent>
-              </Tooltip>
+              <a
+                className="fluid-control hover:underline active:text-ctp-subtext0 transition-colors duration-150"
+                href="https://get.eshayat.com/@github"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
               <a
                 className="fluid-control hover:underline active:text-ctp-subtext0 transition-colors duration-150"
                 href="https://x.com/Esh_ayat"

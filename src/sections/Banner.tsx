@@ -351,7 +351,7 @@ export default function Banner() {
                 <GitHubContributions
                   className="mt-12 min-w-0 w-full"
                   contributions={githubContributions}
-                  githubProfileUrl="https://gitlab.eshayat.com/eshayat"
+                  githubProfileUrl="https://get.eshayat.com/@github"
                 />
               </Suspense>
             </div>
