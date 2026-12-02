@@ -3,6 +3,11 @@ import { FluidItem } from "@/components/FluidItem";
 export default function Projects() {
   const projects = [
     {
+      name: "eshOS",
+      description: "Arch Linux with a Hyprland desktop built around the island",
+      link: "https://get.eshayat.com/eshos",
+    },
+    {
       name: "Xenon",
       description: "GitHub with Raycast and Twitter",
       link: "https://xenon.eshayat.com",
