@@ -1,5 +1,5 @@
 import { use } from "react"
-import { format } from "date-fns"
+import { format, parseISO } from "date-fns"
 
 import { cn } from "@/lib/utils"
 import { Spinner } from "@/components/ui/spinner"
@@ -8,7 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import type { Activity } from "@/components/contribution-graph"
+import type { loadContributions } from "@/lib/contributions"
 import {
   ContributionGraph,
   ContributionGraphBlock,
@@ -18,16 +18,19 @@ import {
   ContributionGraphTotalCount,
 } from "@/components/contribution-graph"
 
-export function GitHubContributions({
+export function ProfileContributions({
   contributions,
   githubProfileUrl,
   className,
 }: {
-  contributions: Promise<Activity[]>
+  contributions: ReturnType<typeof loadContributions>
   githubProfileUrl: string
   className?: string
 }) {
-  const data = use(contributions)
+  const { data, githubAvailable, gitlabAvailable } = use(contributions)
+  if (data.length === 0) {
+    return <p className={cn("text-muted-foreground", className)}>Contributions unavailable.</p>
+  }
 
   return (
     <ContributionGraph
@@ -42,7 +45,7 @@ export function GitHubContributions({
         ref={(element) =>
           element?.scrollTo({ left: element.scrollWidth })
         }
-        title="GitHub Contributions"
+        title="Contributions"
       >
         {({ activity, dayIndex, weekIndex }) => (
           <Tooltip>
@@ -53,8 +56,8 @@ export function GitHubContributions({
                                       /></TooltipTrigger>
             <TooltipContent className="font-sans">
               <p>
-                {activity.count} contribution{activity.count > 1 ? "s" : null}{" "}
-                on {format(new Date(activity.date), "dd.MM.yyyy")}
+                {activity.count} contribution{activity.count !== 1 ? "s" : null}{" "}
+                on {format(parseISO(activity.date), "dd.MM.yyyy")}
               </p>
             </TooltipContent>
           </Tooltip>
@@ -63,17 +66,30 @@ export function GitHubContributions({
 
       <ContributionGraphFooter className="px-2">
         <ContributionGraphTotalCount>
-          {({ totalCount, year }) => (
+          {({ totalCount }) => (
             <div className="whitespace-normal text-muted-foreground">
-              {totalCount.toLocaleString("en")} contributions in {year} on{" "}
-              <a
-                className="text-foreground link-underline"
-                href={githubProfileUrl}
-                target="_blank"
-                rel="noopener"
-              >
-                GitHub
-              </a>
+              {totalCount.toLocaleString("en")} contributions in the past year on{" "}
+              {githubAvailable && (
+                <a
+                  className="text-foreground link-underline"
+                  href={githubProfileUrl}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  GitHub
+                </a>
+              )}
+              {githubAvailable && gitlabAvailable && " and "}
+              {gitlabAvailable && (
+                <a
+                  className="text-foreground link-underline"
+                  href="https://gitlab.eshayat.com/eshayat"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  GitLab
+                </a>
+              )}
               .
             </div>
           )}
@@ -85,7 +101,7 @@ export function GitHubContributions({
   )
 }
 
-export function GitHubContributionsFallback() {
+export function ProfileContributionsFallback() {
   return (
     <div className="flex h-40.5 w-full items-center justify-center">
       <Spinner className="text-muted-foreground" />

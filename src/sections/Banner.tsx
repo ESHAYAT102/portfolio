@@ -1,22 +1,13 @@
 import { Suspense, useEffect, useState, type CSSProperties } from "react";
 
 import {
-  GitHubContributions,
-  GitHubContributionsFallback,
-} from "@/components/github-contributions";
+  ProfileContributions,
+  ProfileContributionsFallback,
+} from "@/components/profile-contributions";
 import LocationTooltip from "@/components/LocationTooltip";
-import type { Activity } from "@/components/contribution-graph";
+import { loadContributions } from "@/lib/contributions";
 
-const githubContributions = fetch(
-  "https://github-contributions-api.jogruber.de/v4/ESHAYAT102?y=last",
-)
-  .then(async (response) =>
-    response.ok
-      ? (((await response.json()) as { contributions?: Activity[] })
-          .contributions ?? [])
-      : [],
-  )
-  .catch(() => []);
+const contributions = loadContributions();
 
 const tooltipBaseClass =
   "absolute bottom-full mb-2 w-max max-w-[calc(100vw-2rem)] px-3 py-2 bg-ctp-surface0/80 backdrop-blur-sm text-ctp-text text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none max-[759px]:fixed max-[759px]:!bottom-auto max-[759px]:z-50";
@@ -347,10 +338,10 @@ export default function Banner() {
               </p>
             </div>
             <div>
-              <Suspense fallback={<GitHubContributionsFallback />}>
-                <GitHubContributions
+              <Suspense fallback={<ProfileContributionsFallback />}>
+                <ProfileContributions
                   className="mt-12 min-w-0 w-full"
-                  contributions={githubContributions}
+                  contributions={contributions}
                   githubProfileUrl="https://get.eshayat.com/@github"
                 />
               </Suspense>
