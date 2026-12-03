@@ -5,7 +5,7 @@ export default function Projects() {
     {
       name: "eshOS",
       description: "Arch Linux with an island desktop",
-      link: "https://get.eshayat.com/eshos",
+      link: "https://eshos.eshayat.com",
     },
     {
       name: "Xenon",
