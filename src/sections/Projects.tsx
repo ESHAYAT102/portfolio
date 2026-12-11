@@ -8,6 +8,11 @@ export default function Projects() {
       link: "https://eshos.eshayat.com",
     },
     {
+      name: "e3code",
+      description: "T3 Code in your terminal",
+      link: "https://get.eshayat.com/e3code",
+    },
+    {
       name: "Xenon",
       description: "GitHub with Raycast and Twitter",
       link: "https://xenon.eshayat.com",
