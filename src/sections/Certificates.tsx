@@ -4,18 +4,33 @@ import { useEffect, useState } from "react";
 const imageClass =
   "select-none block w-full h-auto max-w-full object-contain grayscale opacity-70 transition-[filter,opacity] duration-150 [@media(hover:hover)_and_(pointer:fine)]:group-hover:grayscale-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100";
 
-const certificateSizes =
-  "(min-width: 1000px) calc((100vw - 304px) / 3), (min-width: 760px) calc((100vw - 80px) / 3), calc(100vw - 32px)";
+const threeColumnSizes =
+  "(min-width: 1600px) calc((100vw - 512px) / 3), (min-width: 1000px) calc((100vw - 448px) / 3), (min-width: 760px) calc((100vw - 80px) / 3), calc(100vw - 32px)";
+const twoColumnSizes =
+  "(min-width: 1296px) 436px, (min-width: 1000px) calc((100vw - 424px) / 2), (min-width: 928px) 436px, (min-width: 760px) calc((100vw - 56px) / 2), calc(100vw - 32px)";
 
 function isTouchLikeDevice() {
   return window.matchMedia("(hover: none), (pointer: coarse)").matches;
 }
 
-const landscapeCertificates = [
+const featuredCertificates = [
+  {
+    id: "cert6",
+    alt: "Boot.dev certificate for AI Coding with OpenCode",
+    widths: [640, 900],
+  },
+  {
+    id: "cert7",
+    alt: "Boot.dev certificate for Learn Git",
+    widths: [640, 900],
+  },
   {
     id: "cert5",
     alt: "Picture of a certificate by Boot.dev for Learn Linux",
   },
+];
+
+const landscapeCertificates = [
   { id: "cert1", alt: "Picture of a certificate by Programming Hero" },
   { id: "cert2", alt: "Picture of a certificate by Codingal" },
 ];
@@ -28,12 +43,16 @@ const portraitCertificates = [
 function CertificateImage({
   id,
   alt,
+  sizes,
+  widths = [640, 960, 1440],
   active,
   backgroundLoad,
   onClick,
 }: {
   id: string;
   alt: string;
+  sizes: string;
+  widths?: number[];
   active: boolean;
   backgroundLoad: boolean;
   onClick?: () => void;
@@ -47,8 +66,8 @@ function CertificateImage({
       <picture>
         <source
           type="image/webp"
-          srcSet={`certs/${id}-640.webp 640w, certs/${id}-960.webp 960w, certs/${id}-1440.webp 1440w`}
-          sizes={certificateSizes}
+          srcSet={widths.map((width) => `certs/${id}-${width}.webp ${width}w`).join(", ")}
+          sizes={sizes}
         />
         <img
           className={`${imageClass} ${active ? "grayscale-0 opacity-100" : ""}`}
@@ -109,11 +128,13 @@ export default function Banner() {
           <div className="px-4 min-[1000px]:px-20 py-20">
             <div><p className="mb-12 font-bold">Certificates</p></div>
             <div className="grid grid-cols-1 min-[760px]:grid-cols-3 gap-6 w-full items-end">
-              {landscapeCertificates.map((cert) => (
+              {featuredCertificates.map((cert) => (
                 <FluidItem key={cert.id} data-certificate className="min-w-0">
                   <CertificateImage
                     id={cert.id}
                     alt={cert.alt}
+                    sizes={threeColumnSizes}
+                    widths={cert.widths}
                     active={activeCertificate === cert.id}
                     backgroundLoad={backgroundLoad}
                     onClick={() => toggleCertificate(cert.id)}
@@ -121,19 +142,22 @@ export default function Banner() {
                 </FluidItem>
               ))}
             </div>
-            <div className="grid grid-cols-1 min-[760px]:grid-cols-2 gap-6 w-full max-w-4xl mx-auto mt-6 items-start">
-              {portraitCertificates.map((cert) => (
-                <FluidItem key={cert.id} data-certificate className="min-w-0">
-                  <CertificateImage
-                    id={cert.id}
-                    alt={cert.alt}
-                    active={activeCertificate === cert.id}
-                    backgroundLoad={backgroundLoad}
-                    onClick={() => toggleCertificate(cert.id)}
-                  />
-                </FluidItem>
-              ))}
-            </div>
+            {[landscapeCertificates, portraitCertificates].map((row) => (
+              <div key={row[0].id} className="grid grid-cols-1 min-[760px]:grid-cols-2 gap-6 w-full max-w-4xl mx-auto mt-6 items-center">
+                {row.map((cert) => (
+                  <FluidItem key={cert.id} data-certificate className="min-w-0">
+                    <CertificateImage
+                      id={cert.id}
+                      alt={cert.alt}
+                      sizes={twoColumnSizes}
+                      active={activeCertificate === cert.id}
+                      backgroundLoad={backgroundLoad}
+                      onClick={() => toggleCertificate(cert.id)}
+                    />
+                  </FluidItem>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </div>
