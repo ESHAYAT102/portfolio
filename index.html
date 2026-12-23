@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html
-  lang="en"
-  class="dark bg-ctp-base text-ctp-text font-mono selection:bg-ctp-mauve/30 selection:text-ctp-text overflow-x-hidden"
->
+<html lang="en" data-flavour="mocha">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#1e1e2e" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="./src/index.css" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <title>Eshayat</title>
+    <meta name="description" content="Eshayat is a Linux nerd, developer and designer from Bangladesh who tells boxes made of metal what to do." />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <script>
+      try { var f = localStorage.getItem("flavour"); if (/^(mocha|macchiato|frappe|latte)$/.test(f)) document.documentElement.dataset.flavour = f; } catch (e) {}
+    </script>
     <script async src="https://plausible.eshayat.com/js/pa-FgXZt1wTdniSiBP8_YqY2.js"></script>
     <script>
       window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
@@ -21,9 +21,8 @@
       data-website-id="0225b8e1-fcd5-4aeb-8138-9573901ad366"
     ></script>
   </head>
-  <body class="overflow-x-hidden">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

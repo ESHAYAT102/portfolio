@@ -1,56 +1,36 @@
-import { FluidItem } from "@/components/FluidItem";
+import { useEffect, useRef, useState } from "react";
+import Stage from "@/ui/Stage";
+import Pixel from "@/ui/Pixel";
+import { jobs } from "@/data/content";
+
+const first = 2021;
 
 export default function Experience() {
-  const experiences = [
-    {
-      role: "Designer & Developer",
-      company: "Nooreyah",
-      duration: "2021 - Present",
-    },
-    {
-      role: "Designer & Developer",
-      company: "Royal Baking BD",
-      duration: "2021 - Present",
-    },
-    {
-      role: "Open Source Engineer",
-      company: "GitHub",
-      duration: "2025 - Present",
-    },
-  ];
-
+  const now = new Date(), end = now.getFullYear() + 1, today = now.getFullYear() + now.getMonth() / 12;
+  const wrap = useRef<HTMLDivElement>(null), [aspect, setAspect] = useState(2.4);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const o = new ResizeObserver(([e]) => setAspect(Math.round((e.contentRect.width / e.contentRect.height) * 20) / 20));
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  const at = (y: number) => (y - first) / (end - first);
+  const shape = `bars:${aspect},${jobs.map((j) => `${at(j.from).toFixed(3)}-${at(today).toFixed(3)}`).join(",")}`;
   return (
-    <div>
-      <div className="w-screen min-[1000px]:w-full flex justify-center align-middle items-center">
-        <div className="mx-0 min-[1000px]:mx-30 min-[1600px]:mx-38 w-full border-b border-l-0 min-[1000px]:border-l border-r-0 min-[1000px]:border-r border-ctp-surface1">
-          <div className="px-4 min-[1000px]:px-20 py-20">
-            <div><p className="font-bold">Experience</p></div>
-            <div className="mt-12">
-              {experiences.map((experience, index) => (
-                <FluidItem
-                  key={`${experience.company}-${experience.duration}`}
-                  className={`
-                    ${index === 0 ? "border" : "border-x border-b"}
-                    border-ctp-surface1 p-8 hover:bg-ctp-surface0/60 transition-colors duration-150
-                  `}
-                >
-                  <div className="flex">
-                    <p className="text-ctp-subtext0">
-                      [<span className="text-2xl relative top-2">*</span>]
-                    </p>{" "}
-                    <p className="pt-1.5 pl-4">
-                      {experience.role} — {experience.company}.{" "}
-                      <span className="text-ctp-subtext0">
-                        [{experience.duration}]
-                      </span>
-                    </p>
-                  </div>
-                </FluidItem>
-              ))}
-            </div>
-          </div>
-        </div>
+    <section id="experience" className="experience" aria-labelledby="experience-title">
+      <Pixel as="h2" id="experience-title" className="title">Experience</Pixel>
+      <div ref={wrap} className="jobs">
+        <Stage id="experience" shape={shape} className="jobs-stage" />
+        <ul>
+          {jobs.map((j) => (
+            <li key={j.company} style={{ "--from": at(j.from) } as React.CSSProperties}>
+              <p><strong>{j.company}</strong><span>{j.role}</span><span className="when">{j.from} to now</span></p>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+      <div className="years" aria-hidden="true">{Array.from({ length: end - first }, (_, i) => <span key={i}>{first + i}</span>)}</div>
+    </section>
   );
 }

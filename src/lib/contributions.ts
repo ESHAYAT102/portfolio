@@ -1,4 +1,4 @@
-import type { Activity } from "@/components/contribution-graph";
+export type Activity = { date: string; count: number; level: number };
 
 const githubUrl = "https://github-contributions-api.jogruber.de/v4/ESHAYAT102?y=last";
 const gitlabUrl = "https://gitlab.eshayat.com/api/v4/users/1/events";
