@@ -95,7 +95,7 @@ type Solid = {
   paint: (x: number, y: number, z: number, cell: number) => Paint;
 };
 
-/** Carve a solid into surface boxes, growing the box size until it fits the budget. */
+/** Carve a solid into surface boxes, sizing the boxes to use most of the budget. */
 function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pad = 0.98): Formation {
   const [sx, sy, sz] = s.size;
   let cell = Math.sqrt((2 * (sx * sy + sy * sz + sx * sz)) / budget) * 0.92;
@@ -112,8 +112,10 @@ function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pa
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++)
       if (full(i, j, k) && !(full(i - 1, j, k) && full(i + 1, j, k) && full(i, j - 1, k) && full(i, j + 1, k) && full(i, j, k - 1) && full(i, j, k + 1)))
         hits.push(at(i, nx), at(j, ny), at(k, nz));
-    const count = hits.length / 3;
-    if (count <= budget - extra) break;
+    const count = hits.length / 3, share = count / (budget - extra);
+    // Plenty of boxes to spare: spend them on detail.
+    if (share < 0.8 && pass < 3) { cell *= Math.sqrt(share) * 1.03; continue; }
+    if (share <= 1) break;
     cell *= Math.max(1.02, Math.sqrt(count / (budget - extra)) * 1.005);
   }
   const n = hits.length / 3, unit = 2 / Math.max(sx, sy, sz);
@@ -859,27 +861,105 @@ function voice(budget: number): Formation {
   return f;
 }
 
+/** A small sitting cat. It blinks, swishes its tail and watches the pointer. */
 function cat(budget: number): Formation {
+  const egg = (x: number, y: number, z: number, a: number, b: number, c: number) => (Math.hypot(x / a, y / b, z / c) - 1) * Math.min(a, b, c);
+  const tail = [[0.2, -0.98, -0.34], [0.62, -1.0, -0.36], [0.88, -0.78, -0.32], [0.93, -0.48, -0.28], [0.8, -0.22, -0.26], [0.86, 0.0, -0.26]];
+  const S = 2.5, unit = 2 / S, lift = 0.06, whiskers = 6;
+  const tailAt = (x: number, y: number, z: number) => {
+    let d = 9;
+    for (let i = 1; i < tail.length; i++) d = Math.min(d, rod(x, y, z, tail[i - 1], tail[i], 0.105));
+    return d;
+  };
+  // An ear is a rounded triangle leaning outwards; `inset` shrinks it for the lining.
+  const ear = (ax: number, y: number, inset: number) => {
+    const t = (y - 0.62) / 0.6, mid = mix(0.42, 0.57, t), half = mix(0.31, 0.02, t) - inset;
+    return Math.max(Math.abs(ax - mid) - half, y - 1.2 + inset * 1.8, 0.5 - y);
+  };
+  const headAt = (x: number, y: number, z: number) => Math.min(
+    egg(x, y - 0.36, z - 0.06, 0.78, 0.6, 0.6),
+    Math.max(ear(Math.abs(x), y, 0) * 0.85, Math.abs(z - 0.02) - 0.13),
+    egg(Math.abs(x) - 0.1, y - 0.14, z - 0.6, 0.15, 0.11, 0.1),
+  );
   const f = voxelize({
-    size: [2, 1.95, 1.5],
-    sdf: (x, y, z) => {
-      const ax = Math.abs(x), head = (Math.hypot(x / 0.94, (y + 0.18) / 0.74, z / 0.68) - 1) * 0.66;
-      const t = clamp((y - 0.15) / 0.75), ear = Math.max(Math.hypot((ax - mix(0.5, 0.74, t)) * 1, z * 1.5) - mix(0.38, 0.03, t), 0.1 - y, y - 0.9) * 0.75;
-      return Math.min(head, ear, Math.hypot(x, (y + 0.3), z - 0.62) - 0.12);
+    size: [2.2, S, 1.5],
+    sdf: (x, y0, z) => {
+      const y = y0 + lift, ax = Math.abs(x);
+      return Math.min(
+        headAt(x, y, z), tailAt(x, y, z),
+        egg(x, y + 0.56, z + 0.03, 0.52, 0.62, 0.46),
+        egg(ax - 0.36, y + 0.86, z - 0.06, 0.25, 0.25, 0.36),
+        egg(ax - 0.17, y + 0.99, z - 0.38, 0.15, 0.12, 0.2),
+      );
     },
-    paint: (x, y, z) => {
-      const ax = Math.abs(x);
-      if (z > 0) {
-        if (Math.hypot(x * 0.8, y + 0.27) < 0.1 && z > 0.6) return [C.red];
-        if (Math.hypot(ax - 0.4, (y + 0.08) * 0.8) < 0.15) return Math.hypot(ax - 0.35, y - 0.0) < 0.055 ? [C.white, 1, 0.6] : [C.dark, 0.5];
-        if (ax < 0.24 && y < -0.38 && y > -0.52 && Math.abs(y + 0.42 + Math.abs(ax - 0.12) * -0.5) < 0.035) return [C.dark, 0.6];
-        if (Math.hypot(ax - 0.62, y + 0.36) < 0.12) return [C.red, 0.95];
-        if (y > 0.35 && Math.hypot((ax - mix(0.5, 0.74, clamp((y - 0.15) / 0.75))) * 1.7, 0) < 0.3 * (0.95 - y)) return [C.red, 0.95];
+    paint: (x, y0, z, cell) => {
+      const y = y0 + lift, ax = Math.abs(x);
+      if (tailAt(x, y, z) < 0.02 && x > 0.45) return y > -0.2 ? [C.white] : [C.fur, Math.floor(y * 7) % 2 ? 0.78 : 1];
+      if (headAt(x, y, z) < 0) {
+        if (y > 0.68 && z > 0.02 && ear(ax, y, 0.1) < 0) return [C.rose];
+        if (z > 0.2) {
+          const row = Math.round((y - 0.2) / cell), col = Math.floor(ax / cell + 0.01);
+          if ((row === 0 && col < 2) || (row === 1 && col < 3)) return [C.rose, 0.8];
+          if (((row === -1 || row === -2) && col === 0) || (row === -3 && (col === 1 || col === 2)) || (row === -2 && col === 3)) return [C.dark, 0.7];
+          const ex = (ax - 0.34) / 0.125, ey = (y - 0.36) / 0.165;
+          // Both catchlights sit on the same side, the way real ones do.
+          if (ex * ex + ey * ey < 1) return Math.hypot(ax - 0.34 + Math.sign(x) * 0.035, y - 0.43) < cell * 1.05 ? [C.white, 1, 0.5] : [C.dark, 0.4];
+          if (Math.hypot((ax - 0.53) / 1.25, y - 0.17) < 0.075) return [C.rose];
+          if (egg(ax - 0.11, y - 0.12, 0, 0.21, 0.15, 1) < 0) return [C.white];
+        }
+        if (y > 0.7 && z > -0.2 && (ax < cell * 0.8 || Math.abs(ax - 0.17) < cell * 0.55)) return [C.fur, 0.7];
+        return [C.fur];
       }
-      return [C.mauve];
+      if (egg(ax - 0.17, y + 0.99, z - 0.38, 0.17, 0.14, 0.22) < 0) return [C.white];
+      if (z > 0.1 && egg(x, y + 0.5, 0, 0.25, 0.36, 1) < 0) return [C.white];
+      return [C.fur];
     },
-  }, budget, [0.05, -0.3]);
-  f.w = 2.2; f.h = 2.1; f.sway = 0.45;
+  }, budget, [0.08, -0.2], whiskers);
+  f.w = 2.0; f.h = 2.25; f.sway = 0.22; f.matte = 0.55;
+
+  const body = f.n - whiskers;
+  for (let i = 0; i < whiskers; i++) {
+    const side = i % 2 ? 1 : -1, r = (i >> 1) - 1;
+    put(f, body + i, side * 0.76 * unit, (0.15 - r * 0.075 - lift) * unit, 0.42 * unit, 0.4 * unit, 0.013, 0.013, C.mid, 1.1);
+    setAxis(f, body + i, 0, 0, 1, -side * r * 0.16);
+  }
+
+  const home = f.pos.slice(), homeQ = f.quat.slice(), paint = f.col.slice(), shades = f.shade.slice(), glows = f.glow.slice();
+  // 1 is head, 2 is tail, 3 is an eye, 4 is the eye's lower lid line.
+  const part = new Uint8Array(f.n), step = f.scl[0];
+  for (let i = 0; i < f.n; i++) {
+    const x = home[i * 3] / unit, y = home[i * 3 + 1] / unit + lift, z = home[i * 3 + 2] / unit, ax = Math.abs(x);
+    if (i >= body || headAt(x, y, z) < 0.01) part[i] = 1;
+    else if (x > 0.45 && tailAt(x, y, z) < 0.02) part[i] = 2;
+    if (i < body && part[i] === 1 && z > 0.2 && ((ax - 0.34) / 0.125) ** 2 + ((y - 0.36) / 0.165) ** 2 < 1) part[i] = Math.abs(y - 0.33) < (step / unit) * 0.55 ? 4 : 3;
+  }
+  const neck = (-0.12 - lift) * unit, root = [0.45 * unit, (-1.0 - lift) * unit];
+  let yaw = 0, pitch = 0;
+  f.tick = (t, dt, look) => {
+    const ease = Math.min(1, dt * 5);
+    yaw += (clamp(look.x * 0.5, -0.45, 0.45) - yaw) * ease; pitch += (clamp(-look.y * 0.35, -0.22, 0.2) - pitch) * ease;
+    const roll = Math.sin(t * 0.7) * 0.045, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+    const a = Math.cos(yaw / 2), b = Math.sin(yaw / 2), c = Math.cos(pitch / 2), d = Math.sin(pitch / 2), g = Math.cos(roll / 2), h = Math.sin(roll / 2);
+    // yaw * pitch * roll
+    const px = a * d, py = b * c, pz = -b * d, pw = a * c;
+    const q = [px * g + py * h, py * g - px * h, pz * g + pw * h, pw * g - pz * h];
+    const blink = t % 3.7 < 0.14 || (t % 11 > 5.2 && t % 11 < 5.34);
+    for (let i = 0; i < f.n; i++) {
+      const o = i * 3, w = i * 4, k = part[i];
+      if (k === 2) {
+        const x = home[o] - root[0], y = home[o + 1] - root[1], bend = Math.sin(t * 1.9 - y * 2.2) * 0.2 * clamp(y * 1.6 + 0.25), co = Math.cos(bend), si = Math.sin(bend);
+        f.pos[o] = root[0] + x * co - y * si; f.pos[o + 1] = root[1] + x * si + y * co;
+        setAxis(f, i, 0, 0, 1, bend);
+      } else if (k) {
+        const x0 = home[o], y0 = home[o + 1] - neck, z0 = home[o + 2], x = x0 * cr - y0 * sr, y1 = x0 * sr + y0 * cr;
+        const y = y1 * cp - z0 * sp, z = y1 * sp + z0 * cp;
+        f.pos[o] = x * cy + z * sy; f.pos[o + 1] = y + neck; f.pos[o + 2] = -x * sy + z * cy;
+        const hz = homeQ[w + 2], hw = homeQ[w + 3];
+        f.quat[w] = q[0] * hw + q[1] * hz; f.quat[w + 1] = q[1] * hw - q[0] * hz; f.quat[w + 2] = q[2] * hw + q[3] * hz; f.quat[w + 3] = q[3] * hw - q[2] * hz;
+        if (k === 3) { f.col[i] = blink ? C.fur : paint[i]; f.shade[i] = blink ? 1 : shades[i]; f.glow[i] = blink ? 0 : glows[i]; }
+      } else f.pos[o + 1] = home[o + 1] * (1 + Math.sin(t * 1.6) * 0.004);
+    }
+  };
   return f;
 }
 

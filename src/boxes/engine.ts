@@ -63,7 +63,7 @@ export class BoxEngine {
   private hold: Float32Array; private seed: Float32Array; private ang: Float32Array; private angV: Float32Array;
   private uvF: InstancedBufferAttribute; private uvB: InstancedBufferAttribute; private fx: InstancedBufferAttribute;
   private map: Int32Array; private shown: Uint8Array;
-  private palette: Float32Array = new Float32Array(39);
+  private palette: Float32Array = new Float32Array(45);
 
   private form!: Formation;
   private formKey = "";
