@@ -19,6 +19,10 @@ export type Tool = {
 const figma = "M12 0H8a4 4 0 0 0 0 8h4zM12 0h4a4 4 0 0 1 0 8h-4zM12 8H8a4 4 0 0 0 0 8h4zM16 8a4 4 0 0 1 0 8 4 4 0 0 1 0-8zM12 16H8a4 4 0 1 0 4 4z";
 const square = "M1 1h22v22H1z", disc = "M12 0a12 12 0 0 1 0 24 12 12 0 0 1 0-24z";
 
+/** Python's two snakes are split by an S-shaped gap: down, round a corner, across, round another, and down. */
+const aboveGap = (x: number, y: number) =>
+  y < 11.95 ? (x > 14.78 && y > 8.66 ? Math.hypot(x - 14.78, y - 8.66) < 3.24 : x < 18) : x < 9.12 && y < 15.2 ? Math.hypot(x - 9.12, y - 15.2) > 3.23 : x < 5.9;
+
 export const toolbox: { title: string; tools: Tool[] }[] = [
   { title: "Interface", tools: [
     { name: "React", path: siReact.path, hue: "blue" },
@@ -40,8 +44,7 @@ export const toolbox: { title: string; tools: Tool[] }[] = [
     { name: "Node.js", path: siNodedotjs.path, hue: "green" },
     { name: "Bun", path: siBun.path, hue: "rose" },
     { name: "Express", path: siExpress.path, hue: "metal" },
-    // The two snakes meet along the gap through the middle.
-    { name: "Python", path: siPython.path, hue: "yellow", paint: (x, y) => ((y < 12 && x < 17.9) || (x < 6.1 && y < 18) ? "blue" : "yellow") },
+    { name: "Python", path: siPython.path, hue: "yellow", paint: (x, y) => (aboveGap(x, y) ? "blue" : "yellow") },
     { name: "Go", path: siGo.path, hue: "blue" },
   ] },
   { title: "Shipping", tools: [
