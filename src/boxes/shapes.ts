@@ -1,6 +1,5 @@
 import { siArchlinux } from "simple-icons";
 import { worldCountries } from "@/data/world-countries";
-import { links } from "@/data/content";
 import { tools, type Tool } from "@/data/tools";
 import { C } from "./themes";
 
@@ -26,7 +25,7 @@ export type Formation = {
   /** Radians per second, or a gentle sway when omitted. */
   spin?: number;
   sway?: number;
-  tick?: (t: number, dt: number, look: Look) => void;
+  tick?: (t: number, dt: number, look: { x: number; y: number }) => void;
   /** Stone rather than metal, from 0 to 1. */
   matte?: number;
   /** How strongly boxes dodge the pointer; 1 when omitted. */
@@ -35,9 +34,6 @@ export type Formation = {
   back?: number;
   photo?: { src: string; cols: number; rows: number; bend: number; uv: Float32Array };
 };
-
-/** Where the visitor is pointing: a rough direction, and an exact ray in the shape's own units. */
-export type Look = { x: number; y: number; on: boolean; o: [number, number, number]; d: [number, number, number] };
 
 export type SkylineDay = { date: string; count: number };
 
@@ -1289,7 +1285,7 @@ function tile(big: string, budget: number, hue: number): Formation {
   return f;
 }
 
-// ── Footers ────────────────────────────────────────────────────────────────
+// ── Footer ─────────────────────────────────────────────────────────────────
 type Quat = [number, number, number, number];
 const times = (a: Quat, b: Quat): Quat => [
   a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
@@ -1297,179 +1293,11 @@ const times = (a: Quat, b: Quat): Quat => [
 ];
 const about = (axis: 0 | 1 | 2, angle: number): Quat => { const q: Quat = [0, 0, 0, Math.cos(angle / 2)]; q[axis] = Math.sin(angle / 2); return q; };
 
-/** A sea of boxes that ripples under the pointer, with a letter floating on it. */
-function sea(budget: number, small: boolean): Formation {
-  const mw = 26, mh = 17, mail = mw * mh, W = small ? 2.1 : 2.7, D = small ? 1.7 : 1.35, e = Math.sqrt((W * D) / (budget - mail));
-  const nx = Math.floor(W / e), nz = Math.floor(D / e), water = nx * nz, tall = 0.16;
-  const f = make(water + mail, small ? 1 : 2, small ? 1.15 : 0.85, [0.5, 0]);
-  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) put(f, i * nz + j, (i - (nx - 1) / 2) * e, -tall / 2, ((nz - 1) / 2 - j) * e, e * 0.97, tall, e * 0.97, C.blue);
-  const m = (small ? 0.42 : 0.4) / mw, flap = (u: number) => 0.52 + Math.abs(u) * 0.48;
-  for (let i = 0; i < mw; i++) for (let j = 0; j < mh; j++) {
-    const u = ((i + 0.5) / mw) * 2 - 1, v = (j + 0.5) / mh, seal = Math.hypot(u * mw, (v - 0.5) * mh * 2) < 4.6;
-    const fold = Math.abs(v - flap(u)) < 0.045 || (v < 0.5 && Math.abs(v - (1 - Math.abs(u)) * 0.5) < 0.03);
-    put(f, water + i * mh + j, 0, 0.1, 0, m * 0.98, m * 0.98, m * (seal ? 3.4 : 2), seal ? C.red : fold ? C.mauve : C.white, 1, seal ? 0 : 0.12);
-  }
-  f.sway = 0.03; f.back = 2.4; f.shy = 0;
-  let now = new Float32Array(water), was = new Float32Array(water), next = new Float32Array(water);
-  let clock = 0, lx = 9, lz = 9, drop = 0, bx = 0, bz = small ? 0.2 : 0.12, vx = 0, vz = 0;
-  const splash = (x: number, z: number, power: number, r: number) => {
-    const ci = x / e + (nx - 1) / 2, cj = (nz - 1) / 2 - z / e, k = r / e;
-    for (let i = Math.max(1, Math.floor(ci - k)); i < Math.min(nx - 1, ci + k); i++) for (let j = Math.max(1, Math.floor(cj - k)); j < Math.min(nz - 1, cj + k); j++) {
-      const d = Math.hypot(i - ci, j - cj) / k;
-      if (d < 1) now[i * nz + j] -= power * (1 - d * d) ** 2;
-    }
-  };
-  const swell = (x: number, z: number, t: number) => Math.sin(x * 3.1 + t * 1.1) * 0.03 + Math.sin(z * 5.2 - t * 1.5 + x * 1.7) * 0.022 + Math.sin((x + z) * 8.3 + t * 2.1) * 0.008;
-  f.tick = (t, dt, look) => {
-    if (look.on && look.d[1] < -0.02) {
-      const s = -look.o[1] / look.d[1], x = look.o[0] + look.d[0] * s, z = look.o[2] + look.d[2] * s, far = Math.hypot(x - lx, z - lz);
-      if (Math.abs(x) < W / 2 && Math.abs(z) < D / 2) {
-        if (lx < 9) splash(x, z, Math.min(0.012, far * 0.3), 0.11);
-        const ax = bx - x, az = bz - z, gap = Math.hypot(ax, az) || 1;
-        if (gap < 0.38) { vx += (ax / gap) * (0.38 - gap) * dt * 5; vz += (az / gap) * (0.38 - gap) * dt * 5; }
-        lx = x; lz = z;
-      } else lx = 9;
-    } else lx = 9;
-    if ((drop -= dt) < 0) { drop = 0.9 + rand() * 1.4; splash((rand() - 0.5) * W * 0.8, (rand() - 0.5) * D * 0.8, 0.035, 0.08); }
-    for (clock = Math.min(clock + dt, 0.05); clock > 1 / 60; clock -= 1 / 60) {
-      for (let i = 1; i < nx - 1; i++) for (let j = 1; j < nz - 1; j++) {
-        const o = i * nz + j;
-        next[o] = (2 * now[o] - was[o] + 0.2 * (now[o - 1] + now[o + 1] + now[o - nz] + now[o + nz] - 4 * now[o])) * 0.986;
-      }
-      [was, now, next] = [now, next, was];
-    }
-    for (let o = 0; o < water; o++) {
-      const y = swell(f.pos[o * 3], f.pos[o * 3 + 2], t) + now[o];
-      f.pos[o * 3 + 1] = y - tall / 2;
-      f.col[o] = y > 0.05 ? C.white : y > 0.026 ? C.teal : C.blue;
-      f.shade[o] = clamp(0.8 + y * 5, 0.5, 1.15);
-    }
-    vx += (-bx * 0.5 + Math.sin(t * 0.31) * 0.06) * dt; vz += ((small ? 0.2 : 0.12) - bz) * 0.6 * dt; vx *= Math.exp(-dt * 0.9); vz *= Math.exp(-dt * 0.9);
-    bx = clamp(bx + vx * dt, -W * 0.36, W * 0.36); bz = clamp(bz + vz * dt, -D * 0.3, D * 0.34);
-    const high = (x: number, z: number) => swell(x, z, t) + now[clamp(Math.round(x / e + (nx - 1) / 2), 0, nx - 1) * nz + clamp(Math.round((nz - 1) / 2 - z / e), 0, nz - 1)];
-    const roll = Math.atan2(high(bx + 0.14, bz) - high(bx - 0.14, bz), 0.28) * 0.9, tilt = -0.62 - Math.atan2(high(bx, bz + 0.1) - high(bx, bz - 0.1), 0.2) * 0.7;
-    const q = times(about(2, roll), about(0, tilt)), y0 = high(bx, bz) + 0.035, cr = Math.cos(roll), sr = Math.sin(roll), ct = Math.cos(tilt), st = Math.sin(tilt);
-    for (let i = 0; i < mw; i++) for (let j = 0; j < mh; j++) {
-      const o = water + i * mh + j, u = (i - (mw - 1) / 2) * m, v = (j - 3) * m;
-      f.pos[o * 3] = bx + u * cr - v * ct * sr; f.pos[o * 3 + 1] = y0 + u * sr + v * ct * cr; f.pos[o * 3 + 2] = bz + v * st;
-      f.quat.set(q, o * 4);
-    }
-  };
-  return f;
-}
-
-/** A greeting whose letters hop in turn, and jump when pointed at. */
-function hello(word: string, budget: number, small: boolean): Formation {
-  const f = text(word, budget, small), cell = f.scl[0] / 0.97, home = f.pos.slice(), hue = [C.mauve, C.peach, C.teal, C.blue, C.red, C.green];
-  const xs = [...new Set(Array.from({ length: f.n }, (_, i) => Math.round((home[i * 3] - home[0]) / cell)))].sort((a, b) => a - b), starts = [xs[0]];
-  for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > 1) starts.push(xs[i]);
-  const letter = new Uint8Array(f.n), mid = starts.map(() => [9, -9]);
-  for (let i = 0; i < f.n; i++) {
-    const c = Math.round((home[i * 3] - home[0]) / cell);
-    let l = starts.length - 1;
-    while (l > 0 && starts[l] > c) l--;
-    letter[i] = l; f.col[i] = hue[l % hue.length];
-    mid[l][0] = Math.min(mid[l][0], home[i * 3]); mid[l][1] = Math.max(mid[l][1], home[i * 3]);
-  }
-  const lift = starts.map(() => 0), speed = starts.map(() => 0);
-  let over = -1;
-  f.h += 0.3; f.w += 0.12; f.sway = 0.12; f.shy = 0.4; f.rot = [-0.12, -0.16];
-  f.tick = (t, dt, look) => {
-    const s = -look.o[2] / look.d[2], x = look.o[0] + look.d[0] * s, y = look.o[1] + look.d[1] * s;
-    const hit = look.on && Math.abs(y) < f.h / 2 ? mid.findIndex(([a, b]) => x > a - cell && x < b + cell) : -1;
-    if (hit >= 0 && hit !== over && lift[hit] < 0.02) speed[hit] = 1.35;
-    over = hit;
-    starts.forEach((_, l) => {
-      if (lift[l] <= 0 && speed[l] <= 0 && Math.floor((t - l * 0.13) / 3) !== Math.floor((t - dt - l * 0.13) / 3)) speed[l] = 0.95;
-      speed[l] -= 5.2 * dt; lift[l] += speed[l] * dt;
-      if (lift[l] <= 0) { lift[l] = 0; speed[l] = speed[l] < -0.5 ? -speed[l] * 0.32 : 0; }
-    });
-    for (let i = 0; i < f.n; i++) f.pos[i * 3 + 1] = home[i * 3 + 1] - 0.06 + lift[letter[i]];
-  };
-  return f;
-}
-
-/** How many letters of the address the snake has to collect. */
-export const snakeGoal = links.email.length;
-
-/** Snake. It chases the pointer, or the food when nobody is steering. */
-function snake(budget: number, small: boolean): Formation {
-  const cols = small ? 11 : 26, rows = small ? 12 : 10, cell = 2 / Math.max(cols, rows), long = snakeGoal + 4;
-  const tiles = cols * rows, k = budget - tiles > (long + 1) * 98 ? 5 : budget - tiles > (long + 1) * 56 ? 4 : 3;
-  const shell: V3[] = [];
-  for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) for (let c = 0; c < k; c++) if ([a, b, c].some((v) => v === 0 || v === k - 1)) shell.push([a, b, c].map((v) => (v - (k - 1) / 2) / k) as V3);
-  const per = shell.length, f = make(tiles + (long + 1) * per, cols * cell, rows * cell * 0.92, [-0.5, 0]);
-  const X = (c: number) => (c - (cols - 1) / 2) * cell, Y = (r: number) => (r - (rows - 1) / 2) * cell;
-  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) put(f, c * rows + r, X(c), Y(r), -cell * 0.62, cell * 0.94, cell * 0.94, cell * 0.12, C.dark, (c + r) % 2 ? 0.3 : 0.44);
-  f.sway = 0.06; f.shy = 0;
-
-  let body: [number, number][] = [], old: [number, number][] = [], food: [number, number] = [0, 0], dir: [number, number] = [1, 0], eaten = 0, step = 0, party = 0, rest = 9, px = 0, py = 0;
-  let bulges: number[] = [];
-  const taken = (c: number, r: number, skip = 0) => body.some(([a, b], i) => i < body.length - skip && a === c && b === r);
-  const serve = () => { do food = [Math.floor(rand() * cols), Math.floor(rand() * rows)]; while (taken(...food)); };
-  const tell = () => window.dispatchEvent(new CustomEvent("snake", { detail: eaten }));
-  const reset = () => {
-    const r = Math.floor(rows / 2);
-    body = [4, 3, 2, 1].map((c) => [c, r]); old = body.map(([c, q]) => [c - 1, q]); dir = [1, 0]; eaten = 0; bulges = []; serve(); tell();
-  };
-  const block = (slot: number, x: number, y: number, z: number, size: number, paint: (s: V3) => Paint, turn = 0) => {
-    const co = Math.cos(turn), si = Math.sin(turn), q = about(2, turn), e = (size / k) * 0.97;
-    shell.forEach((s, i) => {
-      const o = tiles + slot * per + i, [c, sh = 1, g = 0] = paint(s);
-      put(f, o, x + (s[0] * co - s[1] * si) * size, y + (s[0] * si + s[1] * co) * size, z + s[2] * size, e, e, e, c, sh, g);
-      f.quat.set(q, o * 4);
-    });
-  };
-  reset();
-  f.tick = (t, dt, look) => {
-    const s = -look.o[2] / look.d[2], x = look.o[0] + look.d[0] * s, y = look.o[1] + look.d[1] * s;
-    rest = look.on && Math.hypot(x - px, y - py) > 0.004 ? 0 : rest + dt; px = x; py = y;
-    const steered = look.on && rest < 2.5 && Math.abs(x) < cols * cell * 0.56 && Math.abs(y) < rows * cell * 0.6;
-    step += dt * (party > 0 ? 0 : small ? 5.5 : 8);
-    if (party > 0 && (party -= dt) <= 0) reset();
-    if (step >= 1) {
-      step %= 1;
-      const goal: [number, number] = steered ? [clamp(Math.round(x / cell + (cols - 1) / 2), 0, cols - 1), clamp(Math.round(y / cell + (rows - 1) / 2), 0, rows - 1)] : food;
-      const [hc, hr] = body[0], ways = ([[dir[0], dir[1]], [-dir[1], dir[0]], [dir[1], -dir[0]]] as [number, number][])
-        .map(([a, b]) => ({ a, b, c: hc + a, r: hr + b })).filter((w) => w.c >= 0 && w.r >= 0 && w.c < cols && w.r < rows && !taken(w.c, w.r, 1))
-        // Prefer the way that gets closer, but never into a dead end when there is a choice.
-        .map((w) => ({ ...w, cost: Math.abs(w.c - goal[0]) + Math.abs(w.r - goal[1]) + ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => w.c + a < 0 || w.r + b < 0 || w.c + a >= cols || w.r + b >= rows || taken(w.c + a, w.r + b, 1)) ? 99 : 0) }))
-        .sort((a, b) => a.cost - b.cost);
-      if (!ways.length) reset();
-      else {
-        const { a, b, c, r } = ways[0];
-        dir = [a, b]; old = body.slice(); body = [[c, r], ...body];
-        bulges = bulges.map((n) => n + 1).filter((n) => n < body.length);
-        if (c === food[0] && r === food[1]) {
-          old.push(old[old.length - 1]); eaten++; bulges.push(0); tell();
-          if (eaten >= snakeGoal) { party = 4.5; food = [-99, 0]; } else serve();
-        } else body.pop();
-      }
-    }
-    for (let i = 0; i < long; i++) {
-      const at = body[Math.min(i, body.length - 1)], from = old[Math.min(i, old.length - 1)], live = i < body.length;
-      const c = mix(from[0], at[0], step), r = mix(from[1], at[1], step), tail = mix(0.94, 0.62, clamp((i - body.length + 5) / 5));
-      const size = live ? cell * (i === 0 ? 1.12 : tail) * (bulges.includes(i) ? 1.28 : 1) : 0, hop = party > 0 ? Math.max(0, Math.sin(t * 7 - i * 0.6)) * cell * 0.9 : 0;
-      const rainbow = [C.red, C.peach, C.yellow, C.green, C.blue, C.mauve][(i + Math.floor(t * 8)) % 6];
-      block(i, X(c), Y(r), hop, size, (q) => {
-        if (i === 0) {
-          const ahead = q[0] * dir[0] + q[1] * dir[1], side = Math.abs(q[0] * dir[1] - q[1] * dir[0]);
-          if (q[2] > 0.3 && side > 0.15 && ahead > -0.05) return ahead > 0.3 ? [C.dark, 0.4] : [C.white, 1, 0.3];
-          return [C.green, 1.1];
-        }
-        return [party > 0 ? rainbow : i % 2 ? C.teal : C.green];
-      });
-    }
-    block(long, X(food[0]), Y(food[1]), cell * (0.12 + Math.abs(Math.sin(t * 3.4)) * 0.3), party > 0 ? 0 : cell * 0.74, (q) => (q[2] > 0.3 && Math.abs(q[0]) < 0.11 && Math.abs(q[1]) < 0.11 ? [C.white] : [C.peach, 1, 0.35]), t * 1.6);
-  };
-  return f;
-}
-
-/** A paper plane that chases the pointer between clouds. `aspect` is the shape of the sky. */
+/** A paper plane doing laps between clouds. `aspect` is the shape of the sky. */
 function plane(budget: number, aspect: number): Formation {
   const H = 2 / aspect, L = aspect < 1 ? 0.4 : 0.25, dashes = 46, nose: V3 = [1, 0, 0], back: V3 = [-0.82, 0.04, 0];
   const faces: [V3, V3, V3, number, number][] = [
-    [nose, back, [-1, 0.2, 0.74], C.yellow, 1], [nose, back, [-1, 0.2, -0.74], C.yellow, 0.86],
+    [nose, back, [-1, 0.2, 0.74], C.yellow, 1], [nose, back, [-1, 0.2, -0.74], C.yellow, 0.66],
     [nose, back, [-0.86, -0.4, 0.07], C.peach, 1], [nose, back, [-0.86, -0.4, -0.07], C.peach, 0.85],
   ];
   const fold = (e: number) => {
@@ -1495,12 +1323,12 @@ function plane(budget: number, aspect: number): Formation {
   const most = budget - sheet.length - dashes;
   spots.forEach(([x, y, s], n) => {
     const from = puffs.length / 3, blobs = [[-0.02, 0.03, 0.115], [-0.15, -0.02, 0.085], [0.13, 0.005, 0.1], [-0.25, -0.045, 0.058], [0.25, -0.035, 0.068]].map((b) => b.map((v) => v * s));
-    const inside = (a: number, b: number, c: number) => b > -0.085 * s && blobs.some(([p, q, r]) => Math.hypot(a - p, b - q, c * 1.25) < r);
+    const inside = (a: number, b: number, c: number) => b > -0.085 * s && blobs.some(([p, q, r]) => Math.hypot(a - p, (b - q) * (b < q ? 0.45 : 1), c * 1.25) < r);
     for (let a = -14; a <= 14; a++) for (let b = -5; b <= 7; b++) for (let c = -5; c <= 5; c++) {
       const [p, q, r] = [a * g, b * g, c * g];
-      if (puffs.length / 3 < most && inside(p, q, r) && !(inside(p + g, q, r) && inside(p - g, q, r) && inside(p, q + g, r) && inside(p, q - g, r) && inside(p, q, r + g))) puffs.push(p, q, r);
+      if (puffs.length / 3 < most && inside(p, q, r) && !(inside(p + g, q, r) && inside(p - g, q, r) && inside(p, q + g, r) && inside(p, q - g, r) && inside(p, q, r + g) && inside(p, q, r + g * 2))) puffs.push(p, q, r);
     }
-    sky.push({ x, y: y * H, z: -0.35 - (n % 2) * 0.2, go: 0.018 + n * 0.006, from, to: puffs.length / 3 });
+    sky.push({ x, y: y * H, z: -0.35 - (n % 2) * 0.2, go: 0.026, from, to: puffs.length / 3 });
   });
   const many = puffs.length / 3, trail = sheet.length + many, f = make(trail + dashes, 2, H, [0, 0]);
   f.tele = new Uint8Array(f.n);
@@ -1511,10 +1339,9 @@ function plane(budget: number, aspect: number): Formation {
 
   let x = -0.6, y = 0, vx = 0.5, vy = 0.1, bank = 0, th = 0, head = 0, fx = x, fy = y, on = false;
   const born = new Float32Array(dashes).fill(-99);
-  f.tick = (t, dt, look) => {
-    const s = -look.o[2] / look.d[2], mx = look.o[0] + look.d[0] * s, my = look.o[1] + look.d[1] * s, near = look.on && Math.abs(my) < H * 0.6;
-    // Circle the pointer rather than park on it; wander in a wide figure of eight when alone.
-    const gx = near ? mx + Math.cos(t * 2.1) * L * 0.75 : Math.cos(t * 0.55) * 0.74, gy = near ? my + Math.sin(t * 2.1) * L * 0.6 : Math.sin(t * 1.1) * H * 0.3;
+  f.tick = (t, dt) => {
+    // A lazy, wavy lap around the words in the middle.
+    const gx = Math.cos(t * 0.5) * 0.72 + Math.cos(t * 1.9) * 0.05, gy = Math.sin(t * 0.5) * H * 0.32 + Math.sin(t * 1.9) * H * 0.03;
     vx += ((gx - x) * 5.5 - vx * 2.6) * dt; vy += ((gy - y) * 5.5 - vy * 2.6) * dt;
     x = clamp(x + vx * dt, -0.95, 0.95); y = clamp(y + vy * dt, -H * 0.46, H * 0.46);
     const want = Math.atan2(vy, vx), bend = Math.atan2(Math.sin(want - th), Math.cos(want - th));
@@ -1562,9 +1389,6 @@ export function build(key: string, budget: number, small: boolean): Formation {
   const [kind, ...rest] = key.split(":"), arg = rest.join(":");
   if (kind === "logo") f = wordmark(budget, small);
   else if (kind === "text") f = text(arg, budget, small);
-  else if (kind === "sea") f = sea(budget, small);
-  else if (kind === "snake") f = snake(budget, small);
-  else if (kind === "hello") f = hello(arg, budget, small);
   else if (kind === "plane") f = plane(budget, Number(arg) || 1.8);
   else if (kind === "tool") f = logo(tools.find((t) => t.name === arg) ?? tools[0], budget);
   else if (kind === "photo") f = wall(arg, aspects[arg] ?? 1.5, budget, 0);

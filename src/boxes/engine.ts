@@ -475,14 +475,7 @@ export class BoxEngine {
       this.mesh.scale.setScalar(S);
       this.mesh.quaternion.setFromEuler(this.eul.set(this.rx, this.ry, 0));
       this.mesh.updateMatrixWorld();
-      if (f.tick && (!this.calm || this.since < 0.1)) {
-        this.m4.copy(this.mesh.matrixWorld).invert();
-        const o = this.o.set(0, 0, this.dist).applyMatrix4(this.m4), d = this.d.set((m.sx - this.W / 2) / PX, (this.H / 2 - m.sy) / PX, 0).applyMatrix4(this.m4).sub(o);
-        f.tick(this.time, dt, {
-          x: m.on ? (m.sx / PX - this.W / PX / 2 - X) * 0.22 : 0, y: m.on ? -(m.sy / PX - this.H / PX / 2 + Yy) * 0.22 : 0,
-          on: m.on, o: [o.x, o.y, o.z], d: [d.x, d.y, d.z],
-        });
-      }
+      if (f.tick && (!this.calm || this.since < 0.1)) f.tick(this.time, dt, { x: m.on ? (m.sx / PX - this.W / PX / 2 - X) * 0.22 : 0, y: m.on ? -(m.sy / PX - this.H / PX / 2 + Yy) * 0.22 : 0 });
       this.simulate(dt, S);
       this.colours(1 - Math.exp(-dt * 7));
       const o = this.mesh.material as MeshPhysicalMaterial, mt = f.matte ?? 0;
