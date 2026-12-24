@@ -1207,7 +1207,7 @@ function cake(budget: number): Formation {
 
 /** A long gown on a hanger, with puffed sleeves, a tied waist and a skirt that swings. */
 function dress(budget: number): Formation {
-  const S = 2.6, unit = 2 / S, waist = 0.36, hem = -1.2, hook = 34;
+  const S = 2.6, unit = 2 / S, waist = 0.36, hem = -1.2, hook = 24, arms = 3, bar = 4, hanger = hook + arms * 2 + bar;
   const down = (y: number) => clamp((waist - y) / (waist - hem));
   const width = (y: number, a: number) => {
     if (y > waist) { const u = clamp((y - waist) / 0.36); return 0.225 + 0.125 * u * u * (3 - 2 * u); }
@@ -1268,15 +1268,27 @@ function dress(budget: number): Formation {
       if (t > 0.965 || lace(0.9, 40) || lace(0.72, 36) || lace(0.38, 26)) return [C.cream];
       return [C.gown, 0.92 + 0.2 * Math.sin(a * 11) * Math.min(1, t * 2)];
     },
-  }, budget, [0.06, -0.3], hook);
+  }, budget, [0.06, -0.3], hanger);
   f.w = 1.75; f.h = 2.25; f.sway = 0.28; f.matte = 0.7;
-  const body = f.n - hook, wire = 0.022;
+  const body = f.n - hanger, wire = 0.026, neck = 1.0;
   for (let i = 0; i < hook; i++) {
-    // Straight out of the collar, then round into a question mark.
+    // Straight up from where the arms meet, then round into a question mark.
     const u = i / (hook - 1), a = clamp((u - 0.4) / 0.6) * 4.1 - Math.PI / 2, bend = u > 0.4;
-    put(f, body + i, bend ? Math.cos(a) * 0.075 * unit : 0, ((bend ? 1.2 + Math.sin(a) * 0.075 : mix(0.88, 1.125, u / 0.4)) + 0.1) * unit, 0, wire, wire, wire, C.metal, 1.1);
+    put(f, body + i, bend ? Math.cos(a) * 0.075 * unit : 0, ((bend ? 1.2 + Math.sin(a) * 0.075 : mix(neck, 1.125, u / 0.4)) + 0.1) * unit, 0, wire, wire, wire, C.metal, 1.1);
     setAxis(f, body + i, 0, 0, 1, bend ? a : 0);
   }
+  // Two arms slope into the shoulders and a bar joins them, so the gown visibly hangs from the hook.
+  const rail = (at: number, n: number, x0: number, y0: number, x1: number, y1: number) => {
+    const long = (Math.hypot(x1 - x0, y1 - y0) * unit) / n, angle = Math.atan2(y1 - y0, x1 - x0);
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n;
+      put(f, at + i, mix(x0, x1, u) * unit, (mix(y0, y1, u) + 0.1) * unit, 0, long * 1.08, wire, wire, C.metal, 1.1);
+      setAxis(f, at + i, 0, 0, 1, angle);
+    }
+  };
+  rail(body + hook, arms, 0, neck, 0.32, 0.87);
+  rail(body + hook + arms, arms, 0, neck, -0.32, 0.87);
+  rail(body + hook + arms * 2, bar, -0.32, 0.84, 0.32, 0.84);
   // Every cube in a horizontal fold turns together. Leave the sleeves on the hanger.
   const home = f.pos.slice(), rows = new Map<number, number[]>();
   const ripple = new Float32Array(body);
