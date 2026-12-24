@@ -1286,37 +1286,9 @@ function tile(big: string, budget: number, hue: number): Formation {
 }
 
 // ── Footer ─────────────────────────────────────────────────────────────────
-type Quat = [number, number, number, number];
-const times = (a: Quat, b: Quat): Quat => [
-  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
-  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
-];
-const about = (axis: 0 | 1 | 2, angle: number): Quat => { const q: Quat = [0, 0, 0, Math.cos(angle / 2)]; q[axis] = Math.sin(angle / 2); return q; };
-
-/** A paper plane doing laps between clouds. `aspect` is the shape of the sky. */
-function plane(budget: number, aspect: number): Formation {
-  const H = 2 / aspect, L = aspect < 1 ? 0.4 : 0.25, dashes = 46, nose: V3 = [1, 0, 0], back: V3 = [-0.82, 0.04, 0];
-  const faces: [V3, V3, V3, number, number][] = [
-    [nose, back, [-1, 0.2, 0.74], C.yellow, 1], [nose, back, [-1, 0.2, -0.74], C.yellow, 0.66],
-    [nose, back, [-0.86, -0.4, 0.07], C.peach, 1], [nose, back, [-0.86, -0.4, -0.07], C.peach, 0.85],
-  ];
-  const fold = (e: number) => {
-    const out: { p: V3; q: Quat; c: number; s: number }[] = [];
-    for (const [a, b, c, hue, sh] of faces) {
-      const ab: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ac: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-      const x = unitOf(ab), n = unitOf(cross(ab, ac)), y = cross(n, x), q = basis(x, y, n), dot = (u: V3, v: V3) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-      const bl = Math.hypot(...ab), cx = dot(ac, x), cy = dot(ac, y);
-      for (let v = e / 2; v < cy; v += e) for (let u = e / 2; u < Math.max(bl, cx); u += e) {
-        const w = v / cy, from = cx * w, to = bl + (cx - bl) * w;
-        if (u > from - e * 0.3 && u < to + e * 0.3) out.push({ p: [a[0] + x[0] * u + y[0] * v, a[1] + x[1] * u + y[1] * v, a[2] + x[2] * u + y[2] * v], q, c: hue, s: sh });
-      }
-    }
-    return out;
-  };
-  const room = Math.floor(budget * 0.4);
-  let e = 0.03, sheet = fold(e);
-  while (sheet.length > room) { e *= 1.05; sheet = fold(e); }
-
+/** Clouds drifting by. `aspect` is the shape of the sky. */
+function clouds(budget: number, aspect: number): Formation {
+  const H = 2 / aspect;
   // Clouds are round puffs snapped to a grid.
   const sky: { x: number; y: number; z: number; go: number; from: number; to: number }[] = [], puffs: number[] = [], g = aspect < 1 ? 0.042 : 0.027;
   // The view widens with depth, so clouds must travel past the footer's own edge before they wrap round.
@@ -1325,53 +1297,26 @@ function plane(budget: number, aspect: number): Formation {
   const spots = aspect < 1
     ? [[0.22, 0.34, 1], [0.72, 0.36, 0.8], [0.47, 0.14, 0.8], [0.97, 0.12, 0.9], [0.3, -0.3, 0.9], [0.8, -0.27, 0.8]]
     : [[0.25, 0.3, 1.15], [0.5, 0.38, 0.7], [0.75, 0.31, 0.95], [0, 0.36, 0.85], [0.375, -0.22, 0.75], [0.625, -0.25, 0.7], [0.875, -0.16, 1], [0.125, -0.19, 0.85]];
-  const most = budget - sheet.length - dashes;
   spots.forEach(([round, y, s], n) => {
     const from = puffs.length / 3, blobs = [[-0.02, 0.03, 0.115], [-0.15, -0.02, 0.085], [0.13, 0.005, 0.1], [-0.25, -0.045, 0.058], [0.25, -0.035, 0.068]].map((b) => b.map((v) => v * s));
     const inside = (a: number, b: number, c: number) => b > -0.085 * s && blobs.some(([p, q, r]) => Math.hypot(a - p, (b - q) * (b < q ? 0.45 : 1), c * 1.25) < r);
     for (let a = -14; a <= 14; a++) for (let b = -5; b <= 7; b++) for (let c = -5; c <= 5; c++) {
       const [p, q, r] = [a * g, b * g, c * g];
-      if (puffs.length / 3 < most && inside(p, q, r) && !(inside(p + g, q, r) && inside(p - g, q, r) && inside(p, q + g, r) && inside(p, q - g, r) && inside(p, q, r + g) && inside(p, q, r + g * 2))) puffs.push(p, q, r);
+      if (puffs.length / 3 < budget && inside(p, q, r) && !(inside(p + g, q, r) && inside(p - g, q, r) && inside(p, q + g, r) && inside(p, q - g, r) && inside(p, q, r + g) && inside(p, q, r + g * 2))) puffs.push(p, q, r);
     }
     sky.push({ x: (round * 2 - 1) * edge, y: y * H, z: -0.35 - (n % 2) * 0.2, go: 0.026, from, to: puffs.length / 3 });
   });
-  const many = puffs.length / 3, trail = sheet.length + many, f = make(trail + dashes, 2, H, [0, 0]);
+  const f = make(puffs.length / 3, 2, H, [0, 0]);
   f.tele = new Uint8Array(f.n);
-  sheet.forEach((s, i) => { put(f, i, s.p[0] * L, s.p[1] * L, s.p[2] * L, e * L * 0.98, e * L * 0.98, e * L * 0.35, s.c, s.s, 0.12); f.quat.set(s.q, i * 4); f.tele![i] = 2; });
-  sky.forEach((c) => { for (let i = c.from; i < c.to; i++) put(f, sheet.length + i, c.x + puffs[i * 3], c.y + puffs[i * 3 + 1], c.z + puffs[i * 3 + 2], g * 0.96, g * 0.96, g * 0.96, C.white, 1, 0.1); });
-  for (let i = 0; i < dashes; i++) { put(f, trail + i, 0, 0, 0, 0, 0, 0, C.white, 1, 0.3); f.tele[trail + i] = 1; }
+  for (const c of sky) for (let i = c.from; i < c.to; i++) put(f, i, c.x + puffs[i * 3], c.y + puffs[i * 3 + 1], c.z + puffs[i * 3 + 2], g * 0.96, g * 0.96, g * 0.96, C.white, 1, 0.1);
   f.sway = 0; f.back = 0.9; f.shy = 0;
-
-  let x = -0.6, y = 0, vx = 0.5, vy = 0.1, bank = 0, th = 0, head = 0, fx = x, fy = y, on = false;
-  const born = new Float32Array(dashes).fill(-99);
-  f.tick = (t, dt) => {
-    // A lazy, wavy lap around the words in the middle.
-    const gx = Math.cos(t * 0.5) * 0.72 + Math.cos(t * 1.9) * 0.05, gy = Math.sin(t * 0.5) * H * 0.32 + Math.sin(t * 1.9) * H * 0.03;
-    vx += ((gx - x) * 5.5 - vx * 2.6) * dt; vy += ((gy - y) * 5.5 - vy * 2.6) * dt;
-    x = clamp(x + vx * dt, -0.95, 0.95); y = clamp(y + vy * dt, -H * 0.46, H * 0.46);
-    const want = Math.atan2(vy, vx), bend = Math.atan2(Math.sin(want - th), Math.cos(want - th));
-    th += bend * (1 - Math.exp(-dt * 7)); bank += (clamp(bend * 1.6, -0.8, 0.8) - bank) * (1 - Math.exp(-dt * 5));
-    const d: V3 = [Math.cos(th) * 0.97, Math.sin(th) * 0.97, 0.24], dir = unitOf(d), rough: V3 = [Math.sin(bank) * -0.6, 0.6, 0.82], along2 = rough[0] * dir[0] + rough[1] * dir[1] + rough[2] * dir[2];
-    const up = unitOf([rough[0] - dir[0] * along2, rough[1] - dir[1] * along2, rough[2] - dir[2] * along2]), side = cross(dir, up), q = basis(dir, up, side);
-    sheet.forEach(({ p, q: own }, i) => {
-      const [a, b, c] = [p[0] * L, p[1] * L, p[2] * L], o = i * 3;
-      f.pos[o] = x + dir[0] * a + up[0] * b + side[0] * c; f.pos[o + 1] = y + dir[1] * a + up[1] * b + side[1] * c; f.pos[o + 2] = 0.12 + dir[2] * a + up[2] * b + side[2] * c;
-      f.quat.set(times(q, own), i * 4);
-    });
+  f.tick = (_, dt) => {
     for (const c of sky) {
       c.x += c.go * dt;
-      if (c.x > edge) c.x -= edge * 2;
-      const jump = Math.abs(f.pos[(sheet.length + c.from) * 3] - c.x - puffs[c.from * 3]) > 0.5 ? 1 : 0;
-      for (let i = c.from; i < c.to; i++) { f.pos[(sheet.length + i) * 3] = c.x + puffs[i * 3]; f.tele![sheet.length + i] = jump; }
+      const wrap = c.x > edge;
+      if (wrap) c.x -= edge * 2;
+      for (let i = c.from; i < c.to; i++) { f.pos[i * 3] = c.x + puffs[i * 3]; f.tele![i] = wrap ? 1 : 0; }
     }
-    const tx = x - dir[0] * L * 0.8, ty = y - dir[1] * L * 0.8;
-    if (!on) { fx = tx; fy = ty; on = true; }
-    if (Math.hypot(tx - fx, ty - fy) > 0.055) {
-      head = (head + 1) % dashes; born[head] = t;
-      f.pos.set([(tx + fx) / 2, (ty + fy) / 2, 0.05], (trail + head) * 3); f.quat.set(about(2, Math.atan2(ty - fy, tx - fx)), (trail + head) * 4);
-      fx = tx; fy = ty;
-    }
-    for (let i = 0; i < dashes; i++) { const life = clamp(1 - (t - born[i]) / 3.2); f.scl.set([0.03 * Math.min(1, life * 3), 0.0085 * life, 0.0085 * life], (trail + i) * 3); }
   };
   return f;
 }
@@ -1394,7 +1339,7 @@ export function build(key: string, budget: number, small: boolean): Formation {
   const [kind, ...rest] = key.split(":"), arg = rest.join(":");
   if (kind === "logo") f = wordmark(budget, small);
   else if (kind === "text") f = text(arg, budget, small);
-  else if (kind === "plane") f = plane(budget, Number(arg) || 1.8);
+  else if (kind === "clouds") f = clouds(budget, Number(arg) || 1.8);
   else if (kind === "tool") f = logo(tools.find((t) => t.name === arg) ?? tools[0], budget);
   else if (kind === "photo") f = wall(arg, aspects[arg] ?? 1.5, budget, 0);
   else if (kind === "screen") f = wall(arg, aspects[arg] ?? 1.6, budget, 0.7);
