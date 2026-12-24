@@ -25,6 +25,13 @@ export const photographs = [
   { src: "/photography/Setup.webp", title: "Setup", alt: "Headphones, a white keyboard, and a dark desk mat on a red desk" },
   { src: "/photography/Cloud.webp", title: "Cloud", alt: "A dark cloud with a warm sunlit edge beneath an overcast sky" },
   { src: "/photography/Moon.webp", title: "Moon", alt: "The cratered moon glowing against a dark night sky" },
+  { src: "/photography/House.webp", title: "House", alt: "A pale building with green windows above a mango tree, with a small moon in the blue sky" },
+  { src: "/photography/Transformer.webp", title: "Transformer", alt: "Transformers on a power pole silhouetted between palm and banana leaves" },
+  { src: "/photography/Ghat.webp", title: "Ghat", alt: "Wide steps leading down from a red-roofed pavilion to still green water" },
+  { src: "/photography/Tower.webp", title: "Tower", alt: "A telecom tower covered in antennas under a grey sky" },
+  { src: "/photography/Garden.webp", title: "Garden", alt: "A house with red gables behind a dark garden at dusk" },
+  { src: "/photography/Balcony.webp", title: "Balcony", alt: "A white balcony with ornate columns and red trim against a purple evening sky" },
+  { src: "/photography/Rackets.webp", title: "Rackets", alt: "Three badminton rackets and a shuttlecock on dark floor tiles" },
 ];
 
 const screen = (name: string) => `screen:/work/${name}.webp`;

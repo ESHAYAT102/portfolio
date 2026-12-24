@@ -100,7 +100,7 @@ button { cursor: pointer; }
 .abbr-pop.is-open { opacity: 1; transform: none; transition: opacity .1s, transform .28s cubic-bezier(.2, 1.4, .4, 1); }
 
 /* Pinned chapters */
-.tall { height: calc(100svh + var(--steps) * 62svh); }
+.tall { height: calc(100svh + var(--steps) * var(--step, 62svh)); }
 .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .loves { display: grid; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); padding: 112px var(--edge) 96px; gap: 24px clamp(16px, 4vw, 64px); }
 .loves-stage { grid-area: 1 / 2 / 3 / 3; min-height: 0; }
@@ -113,11 +113,12 @@ button { cursor: pointer; }
 .loves-list .is-on::before { transform: none; }
 
 .photos { display: grid; grid-template-rows: 1fr auto; gap: 24px; padding: 56px var(--edge); }
+.photos-tall { --step: 42svh; }
 .photos-stage { min-height: 0; }
-.photos-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px; font-size: 16px; }
+.photos-bar { display: grid; grid-template-columns: 1fr minmax(0, 34em) 1fr; align-items: end; gap: 24px; font-size: 16px; }
 .photos-bar .title { font-size: clamp(30px, 3vw, 48px); }
 .photos-bar .link { justify-self: end; }
-.photos-names { display: flex; gap: 4px 18px; }
+.photos-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
 .photos-names button { padding: 4px 0; color: var(--dim); opacity: .65; transition: opacity .3s, color .3s; }
 .photos-names button:hover { opacity: 1; }
 .photos-names .is-on { opacity: 1; color: var(--fg); box-shadow: 0 2px 0 var(--hue); }
@@ -264,7 +265,7 @@ button { cursor: pointer; }
   .loves-list button::before { display: none; }
   .photos { padding: 72px var(--edge) 84px; gap: 16px; }
   .photos-bar { grid-template-columns: 1fr auto; gap: 8px 16px; }
-  .photos-names { grid-column: 1 / -1; flex-wrap: wrap; order: 3; }
+  .photos-names { position: relative; grid-column: 1 / -1; flex-wrap: nowrap; justify-content: flex-start; order: 3; margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge) 4px; overflow-x: auto; scrollbar-width: none; }
   .projects { grid-template-columns: minmax(0, 1fr); padding-top: 14svh; }
   .projects-stage-wrap { grid-row: auto; position: sticky; top: 56px; }
   .projects-stage { position: static; height: 40svh; }
