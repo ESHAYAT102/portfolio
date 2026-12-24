@@ -36,6 +36,7 @@ button, input { font: inherit; color: inherit; background: none; border: 0; padd
 button { cursor: pointer; }
 ::selection { background: var(--hue); color: var(--bg); }
 :focus-visible { outline: 2px solid var(--hue); outline-offset: 4px; }
+[tabindex="-1"]:focus-visible { outline: 0; }
 
 .boxes { position: fixed; inset: 0; width: 100%; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity .5s; }
 .is-ready .boxes { opacity: 1; }
@@ -63,12 +64,12 @@ button { cursor: pointer; }
 
 /* Header */
 .header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 32px; padding: 20px var(--edge); font-size: 15px; pointer-events: none; transition: transform .5s var(--out); }
-.header.is-away:not(:focus-within) { transform: translateY(-100%); }
+.header.is-away:not(:has(:focus-visible)) { transform: translateY(-100%); }
 .header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -20px; background: linear-gradient(var(--bg) 45%, transparent); }
 .header > * { pointer-events: auto; }
 .header-logo { display: block; padding: 8px 0; margin-right: auto; }
 .logo { display: block; height: 21px; width: 102px; }
-.header nav { display: flex; gap: 24px; }
+.header nav { display: flex; gap: 24px; white-space: nowrap; }
 .header nav a { padding: 8px 0; color: var(--dim); transition: color .2s; }
 .header nav a:hover { color: var(--fg); }
 .flavours { display: flex; }
@@ -209,8 +210,6 @@ button { cursor: pointer; }
 
 @media (max-width: 899px) {
   .header { gap: 12px; padding: 12px var(--edge); }
-  .header nav { gap: 16px; }
-  .header nav a:nth-child(2), .header nav a:nth-child(3) { display: none; }
   .hero { padding: 72px var(--edge) 40px; }
   .hero-copy { grid-template-columns: 1fr; }
   .hero-side { justify-self: start; font-size: 16px; }
@@ -257,6 +256,18 @@ button { cursor: pointer; }
   .certs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .certs-stage { grid-area: auto; height: 40svh; order: 1; }
   .certs-list { order: 2; }
+}
+
+/* Phones only have room for one swatch: the next flavour, so tapping it cycles through them. */
+@media (max-width: 479px) {
+  .header nav { gap: 16px; }
+  .flavours button { display: none; width: 28px; }
+  .flavours button[aria-pressed="true"] + button, .flavours:has(:last-child[aria-pressed="true"]) button:first-child { display: grid; }
+}
+@media (max-width: 359px) {
+  .header { gap: 8px; font-size: 14px; }
+  .header nav { gap: 10px; }
+  .header .logo { width: 63px; height: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useLenis } from "lenis/react";
 import { flavourNames, flavours, type FlavourName } from "@/boxes/themes";
-import { links } from "@/data/content";
+
+const sections = [["Photos", "photos"], ["Projects", "projects"], ["Contact", "contact"]];
 
 export function Logo() {
   return (
@@ -12,7 +14,17 @@ export function Logo() {
 }
 
 export default function Header({ flavour, setFlavour }: { flavour: FlavourName; setFlavour: (f: FlavourName) => void }) {
-  const [away, setAway] = useState(false);
+  const [away, setAway] = useState(false), lenis = useLenis();
+  const go = (e: React.MouseEvent, id: string) => {
+    const el = document.getElementById(id);
+    if (!lenis || !el || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.pushState(null, "", `/#${id}`);
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    // Whole pixels only: Lenis never settles on a target ending in .5, and holds the page there.
+    lenis.scrollTo(Math.round(el.getBoundingClientRect().top + window.scrollY));
+  };
   useEffect(() => {
     let last = window.scrollY;
     const read = () => {
@@ -23,14 +35,16 @@ export default function Header({ flavour, setFlavour }: { flavour: FlavourName; 
     window.addEventListener("scroll", read, { passive: true });
     return () => window.removeEventListener("scroll", read);
   }, []);
+  // The sections don't exist yet when the browser looks for the hash, so a fresh visit to one needs a hand.
+  useEffect(() => {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (lenis && el && window.scrollY === 0) lenis.scrollTo(Math.round(el.getBoundingClientRect().top), { immediate: true });
+  }, [lenis]);
   return (
     <header className={`header ${away ? "is-away" : ""}`}>
       <a href="/" className="header-logo"><Logo /></a>
       <nav aria-label="Main">
-        <a href="/#projects">Projects</a>
-        <a href="/#photos">Photos</a>
-        <a href={links.github} target="_blank" rel="noopener">GitHub</a>
-        <a href="/#contact">Contact</a>
+        {sections.map(([name, id]) => <a key={id} href={`/#${id}`} onClick={(e) => go(e, id)}>{name}</a>)}
       </nav>
       <div className="flavours" role="group" aria-label="Catppuccin flavour">
         {flavourNames.map((n) => (

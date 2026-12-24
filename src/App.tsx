@@ -72,7 +72,7 @@ export default function App() {
   }, []);
 
   return (
-    <ReactLenis root options={{ lerp: 0.11, anchors: true }}>
+    <ReactLenis root options={{ lerp: 0.11 }}>
       <canvas ref={canvas} className="boxes" aria-hidden="true" />
       <VimScroll />
       <Header flavour={flavour} setFlavour={setFlavour} />
