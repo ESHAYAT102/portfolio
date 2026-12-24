@@ -852,6 +852,8 @@ function bars(budget: number, spans: [number, number][], aspect: number): Format
 
 function confetti(budget: number, popper: boolean): Formation {
   const bits = Math.min(popper ? 900 : 1500, Math.floor(budget * 0.4));
+  // The popper leans by `lean` around its middle. Confetti leaves from just inside its mouth, along the same line.
+  const lean = 0.45, half = 0.5, midX = -0.42, midY = -0.6, ux = Math.sin(lean), uy = Math.cos(lean), mouth = 0.52 * (2 / 1.1) * half - 0.12;
   let f: Formation;
   if (popper) {
     f = voxelize({
@@ -860,15 +862,15 @@ function confetti(budget: number, popper: boolean): Formation {
       paint: (_x, y, _z, c) => (y > 0.5 - c * 2 ? [C.yellow] : [Math.floor((y + 1) * 7) % 2 ? C.mauve : C.white]),
     }, Math.min(budget, 3200) , [0.1, 0], bits);
     for (let i = 0; i < f.n - bits; i++) {
-      const x = f.pos[i * 3], y = f.pos[i * 3 + 1], s = 0.5, a = 0.45;
-      f.pos[i * 3] = (x * Math.cos(a) + y * Math.sin(a)) * s - 0.62; f.pos[i * 3 + 1] = (-x * Math.sin(a) + y * Math.cos(a)) * s - 0.6; f.pos[i * 3 + 2] *= s;
+      const x = f.pos[i * 3], y = f.pos[i * 3 + 1], s = half, a = lean;
+      f.pos[i * 3] = (x * Math.cos(a) + y * Math.sin(a)) * s + midX; f.pos[i * 3 + 1] = (-x * Math.sin(a) + y * Math.cos(a)) * s + midY; f.pos[i * 3 + 2] *= s;
       f.scl[i * 3] *= s; f.scl[i * 3 + 1] *= s; f.scl[i * 3 + 2] *= s;
       setAxis(f, i, 0, 0, -1, a);
     }
   } else f = make(bits, 2, 2, [0, 0]);
   f.w = f.h = 2.2; f.sway = 0.1; f.tele = new Uint8Array(f.n);
   const base = f.n - bits, seed = Array.from({ length: bits }, () => ({
-    a: popper ? 0.95 + (rand() - 0.5) * 0.9 : Math.PI / 2 + (rand() - 0.5) * 1.1, v: 1.5 + rand() * 1.9, z: (rand() - 0.5) * 1.3, o: rand() * 0.35,
+    a: popper ? Math.PI / 2 - lean + (rand() - 0.5) * 0.9 : Math.PI / 2 + (rand() - 0.5) * 1.1, v: popper ? 1.1 + rand() * 1.2 : 1.5 + rand() * 1.9, z: (rand() - 0.5) * 1.3, o: rand() * 0.35,
     ax: [rand() - 0.5, rand() - 0.5, rand() - 0.5], w: 3 + rand() * 9, drag: 0.8 + rand() * 0.8,
   }));
   const hue = [C.mauve, C.blue, C.teal, C.green, C.yellow, C.peach, C.red];
@@ -879,10 +881,10 @@ function confetti(budget: number, popper: boolean): Formation {
   const size = f.scl.slice();
   f.tick = (t) => {
     for (let i = 0; i < bits; i++) {
-      const s = seed[i], life = 3.1, u = (t + life - s.o * (popper ? 1 : 1.4)) % life, k = base + i;
+      const s = seed[i], across = popper ? (s.a - Math.PI / 2 + lean) * 0.5 : 0, life = 3.1, u = (t + life - s.o * (popper ? 1 : 1.4)) % life, k = base + i;
       const d = (1 - Math.exp(-s.drag * 1.5 * u)) / (s.drag * 1.1);
-      f.pos[k * 3] = Math.cos(s.a) * s.v * d + (popper ? -0.36 : 0) + Math.sin(u * 3 + i) * 0.04 * u;
-      f.pos[k * 3 + 1] = Math.sin(s.a) * s.v * d - 0.24 * u * u + (popper ? -0.34 : -1);
+      f.pos[k * 3] = Math.cos(s.a) * s.v * d + (popper ? midX + ux * mouth - uy * across : 0) + Math.sin(u * 3 + i) * 0.04 * u;
+      f.pos[k * 3 + 1] = Math.sin(s.a) * s.v * d - 0.24 * u * u + (popper ? midY + uy * mouth + ux * across : -1);
       f.pos[k * 3 + 2] = s.z * d;
       setAxis(f, k, s.ax[0], s.ax[1], s.ax[2], u * s.w);
       const fade = clamp(u * 14) * clamp((life - u) * 2.2);
