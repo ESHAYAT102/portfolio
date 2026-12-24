@@ -5,7 +5,7 @@ import {
   type WebGLRenderTarget,
 } from "three";
 import { aspects, build, type Formation } from "./shapes";
-import { flavours, paints, type FlavourName } from "./themes";
+import { C, flavours, paints, type FlavourName } from "./themes";
 
 /** One world unit is this many CSS pixels at the page plane. */
 const PX = 100;
@@ -63,7 +63,7 @@ export class BoxEngine {
   private hold: Float32Array; private seed: Float32Array; private ang: Float32Array; private angV: Float32Array;
   private uvF: InstancedBufferAttribute; private uvB: InstancedBufferAttribute; private fx: InstancedBufferAttribute;
   private map: Int32Array; private shown: Uint8Array;
-  private palette: Float32Array = new Float32Array(45);
+  private palette: Float32Array = new Float32Array(Object.keys(C).length * 3);
 
   private form!: Formation;
   private formKey = "";

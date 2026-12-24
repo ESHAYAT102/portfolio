@@ -1132,6 +1132,178 @@ function cat(budget: number): Formation {
   return f;
 }
 
+/** A two-tier cake with a slice taken out and three lit candles. */
+function cake(budget: number): Formation {
+  const S = 2.3, unit = 2 / S, tiers = [{ r: 0.8, lo: -0.74, hi: -0.14 }, { r: 0.52, lo: -0.14, hi: 0.36 }];
+  // Each row of piping repeats around the cake. Only test the nearest dollop.
+  const ring = (count: number, radius: number, centre: number, width: number, height: number) => {
+    const step = 2 * Math.PI / count;
+    const dots = Array.from({ length: count }, (_, i) => [radius * Math.cos(i * step), radius * Math.sin(i * step)]);
+    return (x: number, y: number, z: number, r: number) => {
+      if (Math.abs(y - centre) >= height || Math.abs(r - radius) >= width) return false;
+      const i = Math.round(Math.atan2(z, x) / step);
+      const [cx, cz] = dots[i < 0 ? i + count : i];
+      return (x - cx) ** 2 + (z - cz) ** 2 < width ** 2 * (1 - ((y - centre) / height) ** 2);
+    };
+  };
+  const lower = ring(16, 0.68, -0.1, 0.1, 0.12), upper = ring(8, 0.38, 0.4, 0.115, 0.12);
+  const base = ring(30, 0.81, -0.71, 0.075, 0.07), trim = ring(20, 0.53, -0.11, 0.07, 0.06);
+  const berry = ring(8, 0.38, 0.53, 0.082, 0.095);
+  const cream = (x: number, y: number, z: number, r: number) =>
+    lower(x, y, z, r) || upper(x, y, z, r) || base(x, y, z, r) || trim(x, y, z, r);
+  const left = Math.tan(0.26), right = Math.tan(0.98);
+  const drip = (a: number) => 0.12 + 0.07 * Math.sin(a * 9) + 0.045 * Math.sin(a * 14 + 1.3);
+  const stand = (r: number, y: number) => (Math.abs(y + 0.79) < 0.045 && r < 1)
+    || (Math.abs(y + 0.93) < 0.12 && r < 0.13 + Math.max(0, -0.96 - y) * 2.2)
+    || (Math.abs(y + 1.07) < 0.035 && r < 0.46);
+  const candles = [[-0.18, 0.05, 0.36], [0, -0.14, 0.47], [0.18, 0.05, 0.32]], licks = 16;
+  const candle = (x: number, y: number, z: number, cell: number) => {
+    if (y <= 0.36 || Math.abs(x) > 0.18 + cell || Math.abs(z) > 0.14 + cell) return false;
+    return candles.some(([a, b, h]) => y < 0.36 + h && Math.abs(x - a) < cell && Math.abs(z - b) < cell);
+  };
+  const f = voxelize({
+    size: [2.1, S, 2.1],
+    sdf: (x, y, z, cell) => {
+      const r = Math.sqrt(x * x + z * z);
+      if (stand(r, y) || candle(x, y, z, cell)) return -1;
+      // Leave a slice open towards the front right.
+      if (r > 0.89 || y > 0.63 || y < -0.78 || (x >= left * z && x <= right * z && r > 0.05)) return 1;
+      const t = tiers[y > -0.14 ? 1 : 0];
+      if (y >= t.lo && y <= t.hi && (r < t.r || (r < t.r + 0.03 && y > t.hi - drip(Math.atan2(z, x))))) return -1;
+      return cream(x, y, z, r) || berry(x, y, z, r) ? -1 : 1;
+    },
+    paint: (x, y, z, cell) => {
+      const t = tiers[y > -0.14 ? 1 : 0], r = Math.hypot(x, z), up = (y - t.lo) / (t.hi - t.lo);
+      if (candle(x, y, z, cell)) return Math.floor((y + x * 0.5) / 0.055) % 2 ? [C.white] : [C.mauve];
+      if (stand(r, y)) return r > 0.94 ? [C.white, 0.85] : [C.metal];
+      if (berry(x, y, z, r)) return y > 0.59 ? [C.green, 0.8] : [C.berry];
+      if (cream(x, y, z, r)) return [C.cream, 1.04];
+      if (r < t.r - 0.06 && up < 0.9) {
+        // Sponge, jam and cream, seen where the slice was.
+        const layer = (up / 0.9) * 3 % 1;
+        return layer > 0.82 ? [C.berry, 0.9] : layer > 0.66 ? [C.cream] : [C.sponge, 0.88 + Math.abs(Math.sin(x * 91 + y * 57 + z * 73)) * 0.2];
+      }
+      return y > t.hi - drip(Math.atan2(z, x)) ? [C.rose] : [C.cream];
+    },
+  }, budget, [0.3, -0.12], candles.length * (licks + 1));
+  f.w = 2.0; f.h = 2.2; f.sway = 0.3; f.matte = 0.6;
+  const first = f.n - candles.length * licks;
+  f.tele = new Uint8Array(f.n);
+  f.tele.fill(2, first);
+  candles.forEach(([x, z, h], i) => {
+    put(f, first - candles.length + i, x * unit, (0.37 + h) * unit, z * unit, 0.012, 0.09, 0.012, C.dark);
+  });
+  f.tick = (t) => {
+    candles.forEach(([x, z, h], c) => {
+      const breath = 1 + Math.sin(t * 9 + c * 2) * 0.09 + Math.sin(t * 23 + c * 5) * 0.06, lean = Math.sin(t * 2.3 + c * 1.7) * 0.03;
+      for (let k = 0; k < licks; k++) {
+        const u = k / (licks - 1), a = k * 2.4 + t * 1.5, fat = Math.sin(Math.PI * Math.min(1, u * 0.85 + 0.15)) ** 1.3, i = first + c * licks + k, e = 0.026 + fat * 0.022;
+        put(f, i, (x + Math.cos(a) * fat * 0.02 + lean * u) * unit, (0.4 + h + u * 0.15 * breath) * unit, (z + Math.sin(a) * fat * 0.02) * unit, e, e * 1.3, e, u > 0.7 ? C.peach : C.yellow, 1.15, 0.9);
+      }
+    });
+  };
+  return f;
+}
+
+/** A long gown on a hanger, with puffed sleeves, a tied waist and a skirt that swings. */
+function dress(budget: number): Formation {
+  const S = 2.6, unit = 2 / S, waist = 0.36, hem = -1.2, hook = 34;
+  const down = (y: number) => clamp((waist - y) / (waist - hem));
+  const width = (y: number, a: number) => {
+    if (y > waist) { const u = clamp((y - waist) / 0.36); return 0.225 + 0.125 * u * u * (3 - 2 * u); }
+    const t = down(y), tier = t > 0.72 ? 0.05 : t > 0.38 ? 0.025 : 0;
+    return (0.225 + 0.62 * t ** 0.8 + tier) * (1 + 0.085 * Math.min(1, t * 2) * Math.sin(a * 11));
+  };
+  const neckline = (x: number, z: number, grow: number) => Math.hypot(x / (0.2 + grow), (z - 0.02) / (0.16 + grow)) - 1;
+  const gown = (x: number, y: number, z: number) => {
+    if (y < hem || y > 1.02 - Math.abs(x) * 0.3) return false;
+    const depth = z / mix(0.62, 0.8, down(y)), r2 = x * x + depth * depth;
+    if (y <= waist) {
+      // Only the narrow band at the skirt's edge needs the pleat calculation.
+      const r = width(y, 0);
+      if (r2 > (1.085 * r) ** 2) return false;
+      if (r2 < (0.915 * r) ** 2) return true;
+      return r2 < width(y, Math.atan2(depth, x)) ** 2;
+    }
+    if (r2 >= width(y, 0) ** 2) return false;
+    if (y < 0.62) return true;
+    const neck = neckline(x, z, 0) + Math.max(0, 0.74 - y) * 9;
+    return neck >= 0 && (z <= 0 || Math.abs(x) >= (y - 0.62) * 0.55);
+  };
+  const arm = [[0.3, 0.9, 0], [0.5, 0.6, 0.02], [0.63, 0.24, 0.07], [0.64, 0.1, 0.09]];
+  const sleeve = (x: number, y: number, z: number) => {
+    if (y < 0.06 || y > 1.06 || Math.abs(z) > 0.25 || Math.abs(x) < 0.14 || Math.abs(x) > 0.8) return false;
+    const ax = Math.abs(x), u = clamp((0.92 - y) / 0.8), puff = u > 0.93 ? 0.062 : 0.088 + 0.062 * Math.sin(Math.PI * clamp(u * 1.05)) ** 0.8 + 0.006 * Math.sin(Math.atan2(z, ax - 0.55) * 7);
+    let d = 9;
+    for (let i = 1; i < arm.length; i++) d = Math.min(d, rod(ax, y, z, arm[i - 1], arm[i], puff));
+    return d < 0;
+  };
+  const front = 0.225 * 0.62;
+  const bow = (x: number, y: number, z: number) => {
+    const ax = Math.abs(x), dy = y - waist, dz = z - front;
+    if (ax > 0.26 || dy > 0.16 || dy < -0.46 || dz < -0.01 || dz > 0.31) return false;
+    return ((ax - 0.13) / 0.13) ** 2 + ((dy - 0.02 - ax * 0.2) / 0.085) ** 2 + ((dz - 0.05) / 0.06) ** 2 < 1
+      || (x / 0.05) ** 2 + (dy / 0.055) ** 2 + ((dz - 0.07) / 0.06) ** 2 < 1
+      || rod(ax, dy, dz, [0.03, 0, 0.06], [0.12, -0.42, 0.27], 0.04) < 0;
+  };
+  const belt = (x: number, y: number, z: number) => Math.abs(y - waist) < 0.06 && x * x + (z / 0.63) ** 2 < 0.265 ** 2;
+  const f = voxelize({
+    size: [1.9, S, 1.5],
+    sdf: (x, y0, z) => {
+      const y = y0 - 0.1;
+      return gown(x, y, z) || sleeve(x, y, z) || belt(x, y, z) || bow(x, y, z) ? -1 : 1;
+    },
+    paint: (x, y0, z, cell) => {
+      const y = y0 - 0.1, ax = Math.abs(x), t = down(y);
+      if (bow(x, y, z)) return [C.cream, 1.05];
+      if (belt(x, y, z)) return [C.cream, 0.88];
+      if (sleeve(x, y, z) && ax > 0.36) return y < 0.13 ? [C.cream] : [C.gown, 1.02];
+      // A collar round the neckline, and the shaded inside below it.
+      if (y > 0.6 && ax < 0.3) {
+        if (y < 0.98 && z < 0.14 && neckline(x, z, 0.02) < 0 && Math.hypot(x, z / 0.62) < width(y, 0) - cell * 1.5) return [C.gown, 0.45];
+        if (neckline(x, z, 0.055) < 0 && y > 0.8 || (z > 0 && Math.abs(ax - (y - 0.62) * 0.55) < cell * 1.3)) return [C.cream];
+      }
+      // Lace along the hem and under each tier.
+      const a = Math.atan2(z, x), lace = (v: number, n: number) => t > v && t < v + 0.045 && Math.sin(a * n) > -0.3;
+      if (t > 0.965 || lace(0.9, 40) || lace(0.72, 36) || lace(0.38, 26)) return [C.cream];
+      return [C.gown, 0.92 + 0.2 * Math.sin(a * 11) * Math.min(1, t * 2)];
+    },
+  }, budget, [0.06, -0.3], hook);
+  f.w = 1.75; f.h = 2.25; f.sway = 0.28; f.matte = 0.7;
+  const body = f.n - hook, wire = 0.022;
+  for (let i = 0; i < hook; i++) {
+    // Straight out of the collar, then round into a question mark.
+    const u = i / (hook - 1), a = clamp((u - 0.4) / 0.6) * 4.1 - Math.PI / 2, bend = u > 0.4;
+    put(f, body + i, bend ? Math.cos(a) * 0.075 * unit : 0, ((bend ? 1.2 + Math.sin(a) * 0.075 : mix(0.88, 1.125, u / 0.4)) + 0.1) * unit, 0, wire, wire, wire, C.metal, 1.1);
+    setAxis(f, body + i, 0, 0, 1, bend ? a : 0);
+  }
+  // Every cube in a horizontal fold turns together. Leave the sleeves on the hanger.
+  const home = f.pos.slice(), rows = new Map<number, number[]>();
+  const ripple = new Float32Array(body);
+  for (let i = 0; i < body; i++) {
+    const o = i * 3, x = home[o] / unit, y = home[o + 1] / unit - 0.1, z = home[o + 2] / unit;
+    if (y >= waist || sleeve(x, y, z)) continue;
+    if (!rows.has(y)) rows.set(y, []);
+    rows.get(y)!.push(i);
+    ripple[i] = Math.atan2(z, x) * 3;
+  }
+  f.tick = (t) => {
+    for (const [y, row] of rows) {
+      const d = down(y), turn = Math.sin(t * 1.25 - d * 1.2) * 0.2 * d;
+      const c = Math.cos(turn), s = Math.sin(turn), drift = Math.sin(t * 0.9 - d * 1.2) * 0.035 * d;
+      const qy = Math.sin(turn / 2), qw = Math.cos(turn / 2);
+      for (const i of row) {
+        const o = i * 3, x = home[o], z = home[o + 2];
+        f.pos[o] = x * c + z * s + drift;
+        f.pos[o + 1] = home[o + 1] + Math.sin(t * 2.5 + ripple[i]) * 0.012 * d * d;
+        f.pos[o + 2] = z * c - x * s;
+        f.quat[i * 4 + 1] = qy; f.quat[i * 4 + 3] = qw;
+      }
+    }
+  };
+  return f;
+}
+
 function grass(budget: number): Formation {
   const noise = (a: number, b: number, c: number) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5; return v - Math.floor(v); };
   const f = voxelize({
@@ -1275,7 +1447,7 @@ function clouds(budget: number, aspect: number): Formation {
 
 /** Shapes by name. */
 export const orders: Record<string, (n: number) => Formation> = {
-  cube, rubik, globe, saturn, f1, camera, arch, music, bell, icons, orbit, voice, cat, keyboard, eye, envelope, terminal, markdown,
+  cube, rubik, globe, saturn, f1, camera, arch, music, bell, icons, orbit, voice, cat, cake, dress, keyboard, eye, envelope, terminal, markdown,
   rack: (n) => rack(n, false), house: (n) => rack(n, true), confetti: (n) => confetti(n, false), popper: (n) => confetti(n, true),
   grass, skyline, xenon: (n) => tile("Xe", n, C.teal), e3: (n) => tile("e3", n, C.mauve), prompt: (n) => tile(">_", n, C.blue),
 };

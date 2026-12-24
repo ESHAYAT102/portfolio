@@ -41,8 +41,8 @@ export const projects = [
   { name: "Milo", description: "CLI email client (for Resend)", link: "https://get.eshayat.com/milo", shape: "envelope" },
   { name: "Moonify", description: "CLI moon phase calendar", link: "https://get.eshayat.com/moonify", shape: screen("moonify") },
   { name: "Archon", description: "Automated setup script for Omarchy", link: "https://get.eshayat.com/archon", shape: "terminal" },
-  { name: "Royal Baking BD", description: "Website for a baking company", link: "https://royalbakingbd.com", shape: screen("royal") },
-  { name: "Nooreyah", description: "Website for a clothing store", link: "https://nooreyah.com", shape: screen("nooreyah") },
+  { name: "Royal Baking BD", description: "Website for a baking company", link: "https://royalbakingbd.com", shape: "cake" },
+  { name: "Nooreyah", description: "Website for a clothing store", link: "https://nooreyah.com", shape: "dress" },
 ];
 
 export const openSource = [
