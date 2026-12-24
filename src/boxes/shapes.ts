@@ -722,7 +722,9 @@ function confetti(budget: number, popper: boolean): Formation {
 }
 
 function keyboard(budget: number): Formation {
+  // Key widths by row. Negative numbers are gaps.
   const rows = [
+    [1, -0.5, 1, 1, 1, 1, -0.5, 1, 1, 1, 1, -0.5, 1, 1, 1, 1, -0.5, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 1],
     [1.75, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.25, 1], [2.25, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.75, 1, 1], [1.25, 1.25, 1.25, 6.25, 1, 1, 1, 1, 1, 1],
   ];
@@ -731,19 +733,21 @@ function keyboard(budget: number): Formation {
   let id = 0;
   rows.forEach((r, j) => {
     let x = -8;
+    const z = (j === 0 ? -2.625 : j - 2.375) * e;
     for (const w of r) {
+      if (w < 0) { x -= w; continue; }
       const cw = Math.max(k, Math.round((w * e - e * 0.12) / cell)), step = (w * e - e * 0.12) / cw;
-      const c = (j === 0 && x === -8) || (w === 2.25 && x > 0) ? C.peach : w > 1 || x > 6.9 ? C.mauve : C.white;
+      const c = (j === 0 && x === -8) || (w === 2.25 && x > 0) ? C.peach : w > 1 || x > 6.9 || (j === 0 && x > -2.1 && x < 2) ? C.mauve : C.white;
       for (let a = 0; a < cw; a++) for (let b = 0; b < k; b++) {
-        pts.push([(x + w / 2) * e + (a - (cw - 1) / 2) * step, 0.07, (j - 2) * e + (b - (k - 1) / 2) * cell, step, c]);
+        pts.push([(x + w / 2) * e + (a - (cw - 1) / 2) * step, 0.07, z + (b - (k - 1) / 2) * cell, step, c]);
         keys.push(id);
       }
       id++; x += w;
     }
   });
   const slab: number[][] = [], s = 2.06 / 40;
-  for (let a = 0; a < 40; a++) for (let b = 0; b < 14; b++) slab.push([(a - 19.5) * s, -0.03, (b - 6.5) * s * 0.98]);
-  const n = Math.min(budget, pts.length + slab.length), f = make(n, 1.95, 1.2, [0.86, -0.26]);
+  for (let a = 0; a < 40; a++) for (let b = 0; b < 17; b++) slab.push([(a - 19.5) * s, -0.03, (b - 8) * s * 0.98]);
+  const n = Math.min(budget, pts.length + slab.length), f = make(n, 1.95, 1.35, [0.86, -0.26]);
   for (let i = 0; i < n; i++) {
     if (i < pts.length) { const [x, y, z, w, c] = pts[i]; put(f, i, x, y, z, w * 0.98, 0.07, cell * 0.98, c); }
     else { const [x, y, z] = slab[i - pts.length]; put(f, i, x, y, z, s, 0.06, s, C.dark); }
