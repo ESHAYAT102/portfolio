@@ -557,7 +557,7 @@ function f1Parts(t: number): Piece[] {
     for (let h = 0; h < 3; h++) add([-2.545 - h * 0.042, 1.0 + h * 0.047, z], [0.066, 0.018, 1.08 / rs], C.peach, pitch(-0.84));
     for (let h = 0; h < 2; h++) if (Math.abs(z) < 0.46) add([-2.3 - h * 0.12, 0.5 + h * 0.055, z], [0.11, 0.018, 1.08 / rs], C.dark, pitch(-0.35), 1.2);
   }
-  const E_S_H = ["1111011110100001", "1000010000100001", "1110011110111111", "1000000010100001", "1111011110100001"];
+  const E_S_H = ["11110111101001", "10000100001001", "11100111101111", "10000000101001", "11110111101001"];
   both((s) => {
     const n = Math.round(0.56 / t), m = Math.round(0.66 / t);
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
@@ -567,7 +567,7 @@ function f1Parts(t: number): Piece[] {
     }
     // The name on the endplates, readable from either side.
     const px = 0.027;
-    E_S_H.forEach((row, y) => [...row].forEach((on, x) => { if (on === "1") add([-2.475 + s * (x - 7.5) * px, 0.95 - y * px, s * 0.566], [px * 0.96, px * 0.96, 0.012], C.white, undefined, 1, 0.15); }));
+    E_S_H.forEach((row, y) => [...row].forEach((on, x) => { if (on === "1") add([-2.475 + s * (x - 6.5) * px, 0.95 - y * px, s * 0.566], [px * 0.96, px * 0.96, 0.012], C.white, undefined, 1, 0.15); }));
     beam([-2.12, 0.5, s * 0.1], [-2.2, 0.86, s * 0.1], 0.07, 0.018, C.dark, 1.2);
     beam([-2.2, 0.98, s * 0.1], [-2.2, 0.84, s * 0.1], 0.05, 0.018, C.dark, 1.2);
   });
