@@ -16,7 +16,7 @@ export default function Contact() {
     <footer id="contact" ref={ref} className="contact" data-tone="accent" data-still>
       <Stage id="contact" shape={`plane:${aspect}`} className="contact-stage" />
       <div className="contact-copy">
-        <h2>Fold it, throw it, I'll catch it.</h2>
+        <h2>Say hi.</h2>
         <a className="contact-mail" href={`mailto:${links.email}`}>{links.email}</a>
       </div>
       <div className="contact-foot">
