@@ -27,7 +27,7 @@ const places = ["about", "loves", "photos", "projects", "open-source", "contribu
 export const helpful = ["moon", "f1 car", "cat", "rubik's cube", "earth", "minecraft", "keyboard", "confetti", "photo sky", "theme latte", "go projects"];
 
 export function understand(input: string): Reply {
-  const raw = input.trim(), s = raw.toLowerCase().replace(/^(sudo |please |make (me )?(a |an |the )?|show (me )?(a |an |the )?|become (a |an )?|draw (me )?(a |an )?)+/g, "").replace(/[.!?]+$/, "");
+  const raw = input.trim(), s = raw.toLowerCase().replace(/^(sudo |please |make (me )?(a |an |the )?|show (me )?(a |an |the )?|become (a |an )?|draw (me )?(a |an )?|a |an |the )+/g, "").replace(/[.!?]+$/, "");
   if (!s || [":q", ":q!", ":wq", "q", "exit", "quit", "clear"].includes(s)) return { do: "close" };
   if (["help", "ls", "?", "man", "commands"].includes(s)) return { do: "help" };
   if (/^rm\b/.test(s)) return { do: "fall", say: "okay, they did it. restoring from backup…" };

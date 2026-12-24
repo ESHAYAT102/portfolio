@@ -17,7 +17,7 @@ export default function Hero() {
       <div className="hero-copy">
         <h1>I'm Eshayat. I tell <Abbr short="boxes made of metal" long="computers" /> what to do, and they just do it.</h1>
         <div className="hero-side">
-          <p>Linux nerd, developer and designer from Bangladesh. These boxes take orders from you, too.</p>
+          <p>Linux nerd, developer and designer from Bangladesh.</p>
           <div className="hero-try">
             <span>Try</span>
             {["moon", "f1 car", "cat"].map((t) => <button key={t} type="button" onClick={() => ask(t)}>{t}</button>)}
