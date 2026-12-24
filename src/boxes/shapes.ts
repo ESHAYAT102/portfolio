@@ -767,8 +767,8 @@ function arch(budget: number): Formation {
     c.scale(w / 24, w / 24); c.fill(p); c.setTransform(1, 0, 0, 1, 0, 0);
     // Drop the tiny trademark that ships with the icon.
     c.clearRect(w * 0.93, w * 0.83, w * 0.07, w * 0.09);
-  }, () => [C.blue], [-0.05, -0.35], 72);
-  f.h = 2.15; f.w = 2.2; f.sway = 0.4;
+  }, () => [C.blue], [-0.05, -0.18], 72);
+  f.h = 2.15; f.w = 2.2; f.sway = 0.12;
   const coat = [C.mauve, C.blue, C.teal, C.green, C.peach, C.red];
   f.tick = (t) => {
     for (let i = 0; i < f.n; i++)
@@ -862,8 +862,9 @@ function logo(t: Tool, budget: number): Formation {
     c.setTransform(s, 0, 0, s, -l * s, -top * s);
     if (plate) { c.fillStyle = "#000"; c.fill(plate); c.fillStyle = "#fff"; }
     c.fill(mark); c.setTransform(1, 0, 0, 1, 0, 0);
-  }, (u, v, p) => [C[plate && p[0] < 128 ? t.plate!.hue : t.paint ? t.paint(l + u * w, top + v * h) : t.hue]], [0.08, -0.38], 72);
-  f.w += 0.1; f.h += 0.1; f.sway = 0.42;
+  }, (u, v, p) => [C[plate && p[0] < 128 ? t.plate!.hue : t.paint ? t.paint(l + u * w, top + v * h) : t.hue]], [0.06, -0.17], 72);
+  // Stay close to face on: a logo turned too far stops being that logo.
+  f.w += 0.1; f.h += 0.1; f.sway = 0.1;
   return f;
 }
 
