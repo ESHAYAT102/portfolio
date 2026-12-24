@@ -81,7 +81,7 @@ export class BoxEngine {
   private textures = new Map<string, Promise<Texture>>();
   private W = 1; private H = 1; private dist = 1;
   private last = 0; private time = 0; private raf = 0;
-  private dpr = 1; private slow = 0; private fast = 0; private frame = 0; private still = 0;
+  private dpr = 1; private top = 1; private native = 1; private sharp = false; private climbs = 0; private slow = 0; private fast = 0; private frame = 0; private still = 0;
   private calm: boolean;
   private light = false;
   private fallen = 0;
@@ -101,7 +101,7 @@ export class BoxEngine {
     const asked = Number(new URLSearchParams(location.search).get("boxes"));
     const n = asked ? Math.min(14000, Math.max(800, asked)) : this.small ? 3800 : modest ? 5200 : 8000;
     this.count = n;
-    this.dpr = Math.min(devicePixelRatio || 1, modest ? 1.25 : 2);
+    this.dpr = this.top = Math.min(devicePixelRatio || 1, modest ? 1.25 : 2);
     this.renderer.toneMapping = NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = PCFShadowMap;
@@ -127,6 +127,10 @@ export class BoxEngine {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.scene.add(this.mesh);
     this.sheet.visible = false; this.sheet.renderOrder = 2;
+    // Lean towards the sharper copy of a scaled-down picture, so small text stays readable.
+    this.sheet.material.onBeforeCompile = (s) => {
+      s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", "#ifdef USE_MAP\ndiffuseColor *= texture2D(map, vMapUv, -0.7);\n#endif");
+    };
     this.mesh.add(this.sheet);
 
     this.key.castShadow = true;
@@ -322,7 +326,8 @@ export class BoxEngine {
     this.dist = this.H / PX / 2 / Math.tan((FOV * Math.PI) / 360);
     this.camera.aspect = this.W / this.H; this.camera.position.z = this.dist;
     this.camera.near = this.dist * 0.2; this.camera.far = this.dist * 3; this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(this.dpr);
+    this.native = Math.min(devicePixelRatio || 1, 2);
+    this.renderer.setPixelRatio(this.sharp ? this.native : this.dpr);
     this.renderer.setSize(this.W, this.H, false);
     this.still = 0;
   }
@@ -604,14 +609,20 @@ export class BoxEngine {
     this.fx.needsUpdate = true;
   }
 
-  /** Trade resolution for smoothness on slower machines. */
+  /** Trade shadows, then resolution, for smoothness on slower machines, and take it back when there is room. */
   private pace(raw: number) {
-    if (raw > 0.25 || this.frame < 30) return;
+    // Pictures are there to be read, so once assembled they always get every pixel of the screen.
+    const sharp = !!this.form.photo && this.since > 1.5;
+    if (sharp !== this.sharp) { this.sharp = sharp; this.slow = this.fast = 0; if (this.native !== this.dpr) this.resize(); }
+    if (sharp || raw > 0.25 || this.frame < 30) return;
     if (raw > 1 / 42) { this.slow++; this.fast = 0; } else { this.slow = Math.max(0, this.slow - 0.5); this.fast++; }
     if (this.slow > 45) {
       this.slow = 0;
-      if (this.dpr > 0.8) { this.dpr = Math.max(0.75, this.dpr - 0.25); this.resize(); }
-      else if (this.renderer.shadowMap.enabled && this.key.shadow.mapSize.x > 512) { this.key.shadow.mapSize.setScalar(512); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
+      if (this.renderer.shadowMap.enabled && this.key.shadow.mapSize.x > 512) { this.key.shadow.mapSize.setScalar(512); this.key.shadow.map?.dispose(); this.key.shadow.map = null; }
+      else if (this.dpr > 0.8) { this.dpr = Math.max(0.75, this.dpr - 0.25); this.resize(); }
+    } else if (this.fast > 240 && this.dpr < this.top && this.climbs < 4) {
+      // A few tries only, so it cannot seesaw forever.
+      this.fast = 0; this.climbs++; this.dpr = Math.min(this.top, this.dpr + 0.25); this.resize();
     }
   }
 }
