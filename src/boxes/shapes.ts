@@ -2,7 +2,6 @@ import { siArchlinux } from "simple-icons";
 import { worldCountries } from "@/data/world-countries";
 import { tools, type Tool } from "@/data/tools";
 import { C } from "./themes";
-import { experience } from "./experience";
 
 /**
  * A formation is a set of box targets. Coordinates are normalised so the
@@ -46,7 +45,7 @@ const rand = (() => {
   };
 })();
 
-export function make(n: number, w: number, h: number, rot: [number, number] = [0, 0]): Formation {
+function make(n: number, w: number, h: number, rot: [number, number] = [0, 0]): Formation {
   const quat = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) quat[i * 4 + 3] = 1;
   return {
@@ -56,13 +55,13 @@ export function make(n: number, w: number, h: number, rot: [number, number] = [0
   };
 }
 
-export function put(f: Formation, i: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, col = 0, shade = 1, glow = 0) {
+function put(f: Formation, i: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, col = 0, shade = 1, glow = 0) {
   f.pos[i * 3] = x; f.pos[i * 3 + 1] = y; f.pos[i * 3 + 2] = z;
   f.scl[i * 3] = sx; f.scl[i * 3 + 1] = sy; f.scl[i * 3 + 2] = sz;
   f.col[i] = col; f.shade[i] = shade; f.glow[i] = glow;
 }
 
-export function setAxis(f: Formation, i: number, ax: number, ay: number, az: number, angle: number) {
+function setAxis(f: Formation, i: number, ax: number, ay: number, az: number, angle: number) {
   const s = Math.sin(angle / 2);
   f.quat[i * 4] = ax * s; f.quat[i * 4 + 1] = ay * s; f.quat[i * 4 + 2] = az * s; f.quat[i * 4 + 3] = Math.cos(angle / 2);
 }
@@ -80,19 +79,19 @@ const box = (x: number, y: number, z: number, a: number, b: number, c: number, r
   const qx = Math.abs(x) - a + r, qy = Math.abs(y) - b + r, qz = Math.abs(z) - c + r;
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
 };
-export const tube = (a: number, b: number, along: number, r: number, h: number) => {
+const tube = (a: number, b: number, along: number, r: number, h: number) => {
   const d = Math.hypot(a, b) - r, e = Math.abs(along) - h;
   return Math.min(Math.max(d, e), 0) + Math.hypot(Math.max(d, 0), Math.max(e, 0));
 };
-export const rod = (x: number, y: number, z: number, p: number[], q: number[], r: number) => {
+const rod = (x: number, y: number, z: number, p: number[], q: number[], r: number) => {
   const bx = q[0] - p[0], by = q[1] - p[1], bz = q[2] - p[2];
   const t = Math.min(1, Math.max(0, ((x - p[0]) * bx + (y - p[1]) * by + (z - p[2]) * bz) / (bx * bx + by * by + bz * bz)));
   return Math.hypot(x - p[0] - bx * t, y - p[1] - by * t, z - p[2] - bz * t) - r;
 };
-export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export type Paint = [col: number, shade?: number, glow?: number];
+type Paint = [col: number, shade?: number, glow?: number];
 type Solid = {
   size: [number, number, number];
   sdf: (x: number, y: number, z: number, cell: number) => number;
@@ -100,7 +99,7 @@ type Solid = {
 };
 
 /** Carve a solid into surface boxes, sizing the boxes to use most of the budget. */
-export function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pad = 0.98): Formation {
+function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pad = 0.98): Formation {
   const [sx, sy, sz] = s.size;
   let cell = Math.sqrt((2 * (sx * sy + sy * sz + sx * sz)) / budget) * 0.92;
   let hits: number[] = [];
@@ -134,7 +133,7 @@ export function voxelize(s: Solid, budget: number, rot: [number, number], extra 
 }
 
 /** Extrude anything that can be drawn on a 2D canvas. */
-export function raster(
+function raster(
   aspect: number, budget: number, depth: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void,
   paint: (u: number, v: number, px: Uint8ClampedArray) => Paint, rot: [number, number] = [0, 0], maxRows = 64,
 ): Formation {
@@ -831,21 +830,45 @@ function logo(t: Tool, budget: number): Formation {
   return f;
 }
 
-/** Three jobs on a real time axis: [start, end] as a fraction of the row. */
-function bars(budget: number, spans: [number, number][], aspect: number): Formation {
-  const deep = 3, thick = 4, w = 2, h = 2 / aspect;
-  const total = spans.reduce((s, [a, b]) => s + b - a, 0);
-  const e = (w * total * deep * thick) / budget, cell = Math.max(e, 0.0075), list: number[][] = [];
-  spans.forEach(([a, b], g) => {
-    const from = a * w - 1, len = Math.floor(((b - a) * w) / cell);
-    for (let i = 0; i < len; i++) for (let j = 0; j < thick; j++) for (let l = 0; l < deep; l++)
-      list.push([from + (i + 0.5) * cell, h / 2 - ((g + 0.8) * h) / spans.length + (j - 1.5) * cell, (l - 1) * cell, g, i / len]);
+/** `git log --graph`: every job branches off the one before and runs up to now. */
+function graph(budget: number, aspect: number): Formation {
+  const hues = [C.mauve, C.teal, C.peach];
+  const rows = 4, y = (row: number) => 0.5 - (row + 0.5) / rows, gap = Math.min(0.25, aspect / 3.1), thick = Math.min(0.03, gap * 0.13), r = Math.min(0.062, gap * 0.29);
+  const lane = (i: number) => (i - 1) * gap;
+  // Lanes from left to right are the oldest to the newest job.
+  const paths = [0, 1, 2].map((i) => {
+    const start = y(3 - i), pts: number[][] = [];
+    if (i) for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push([mix(lane(i - 1), lane(i), u * u * (3 - 2 * u)), start - 0.125 * (1 - u), 0]); }
+    else pts.push([lane(0), start, 0]);
+    pts.push([lane(i), y(0), 0]);
+    return pts;
   });
-  const n = Math.min(budget, list.length), f = make(n, w, h, [0, 0]), paint = [C.mauve, C.peach, C.teal];
-  for (let i = 0; i < n; i++) { const [x, y, z, g] = list[i]; put(f, i, x, y, z, cell * 0.96, cell * 0.96, cell * 0.96, paint[g % 3]); }
-  f.sway = 0; f.back = 0.06;
+  const near = (i: number, x: number, v: number, z: number) => {
+    let d = 9;
+    for (let k = 1; k < paths[i].length; k++) d = Math.min(d, rod(x, v, z, paths[i][k - 1], paths[i][k], thick));
+    return d;
+  };
+  const node = (i: number, x: number, v: number, z: number) => Math.min(Math.hypot(x - lane(i), v - y(3 - i), z) - r, Math.hypot(x - lane(i), v - y(0), z) - r * 0.75);
+  const wide = gap * 2 + r * 2 + 0.02, S = Math.max(1.04, wide), unit = 2 / S;
+  const f = voxelize({
+    size: [wide, 1.04, r * 2 + 0.01],
+    sdf: (x, v, z) => { let d = 9; for (let i = 0; i < 3; i++) d = Math.min(d, near(i, x, v, z), node(i, x, v, z)); return d; },
+    paint: (x, v, z) => {
+      for (let i = 0; i < 3; i++) if (node(i, x, v, z) < 0.002) return Math.hypot(x - lane(i), v - y(3 - i)) < r * 0.45 ? [C.white, 1.1, 0.3] : [hues[2 - i], 1.1, 0.15];
+      let best = 0;
+      for (let i = 1; i < 3; i++) if (near(i, x, v, z) < near(best, x, v, z)) best = i;
+      return [hues[2 - best], 0.9];
+    },
+  }, budget, [0, -0.28]);
+  f.w = aspect * unit; f.h = unit; f.sway = 0.12; f.back = 0.25;
+  const home = f.pos.slice(), glow = f.glow.slice(), shade = f.shade.slice(), side = f.scl[0];
+  // Commits keep travelling towards now.
   f.tick = (t) => {
-    for (let i = 0; i < n; i++) f.pos[i * 3 + 2] = list[i][2] + Math.max(0, Math.sin(list[i][0] * 5 - t * 1.6 + list[i][3])) ** 8 * 0.03;
+    for (let i = 0; i < f.n; i++) {
+      const phase = (((home[i * 3 + 1] * 1.7 - t * 0.32 + f.col[i] * 0.37) % 1) + 1) % 1, k = Math.max(0, 1 - Math.abs(phase - 0.5) * 14);
+      f.glow[i] = Math.max(glow[i], k * 0.9); f.shade[i] = shade[i] + k * 0.3;
+      const s = side * (1 + k * 0.5); f.scl[i * 3] = s; f.scl[i * 3 + 1] = s; f.scl[i * 3 + 2] = s;
+    }
   };
   return f;
 }
@@ -1034,10 +1057,10 @@ function voice(budget: number): Formation {
 }
 
 /** A small sitting cat. It blinks, swishes its tail and watches the pointer. */
-export function cat(budget: number, hat?: { top: number; part: (x: number, y: number, z: number, e: number) => Paint | null }): Formation {
+function cat(budget: number): Formation {
   const egg = (x: number, y: number, z: number, a: number, b: number, c: number) => (Math.hypot(x / a, y / b, z / c) - 1) * Math.min(a, b, c);
   const tail = [[0.2, -0.98, -0.34], [0.62, -1.0, -0.36], [0.88, -0.78, -0.32], [0.93, -0.48, -0.28], [0.8, -0.22, -0.26], [0.86, 0.0, -0.26]];
-  const high = Math.max(0, (hat?.top ?? 0) - 1.19), S = 2.5 + high, unit = 2 / S, lift = 0.06 + high / 2, whiskers = 6;
+  const S = 2.5, unit = 2 / S, lift = 0.06, whiskers = 6;
   const tailAt = (x: number, y: number, z: number) => {
     let d = 9;
     for (let i = 1; i < tail.length; i++) d = Math.min(d, rod(x, y, z, tail[i - 1], tail[i], 0.105));
@@ -1054,10 +1077,9 @@ export function cat(budget: number, hat?: { top: number; part: (x: number, y: nu
     egg(Math.abs(x) - 0.1, y - 0.14, z - 0.6, 0.15, 0.11, 0.1),
   );
   const f = voxelize({
-    size: [2.2, S, hat ? 1.9 : 1.5],
-    sdf: (x, y0, z, cell) => {
+    size: [2.2, S, 1.5],
+    sdf: (x, y0, z) => {
       const y = y0 + lift, ax = Math.abs(x);
-      if (hat?.part(x, y, z, cell)) return -1;
       return Math.min(
         headAt(x, y, z), tailAt(x, y, z),
         egg(x, y + 0.56, z + 0.03, 0.52, 0.62, 0.46),
@@ -1066,8 +1088,7 @@ export function cat(budget: number, hat?: { top: number; part: (x: number, y: nu
       );
     },
     paint: (x, y0, z, cell) => {
-      const y = y0 + lift, ax = Math.abs(x), worn = hat?.part(x, y, z, cell);
-      if (worn) return worn;
+      const y = y0 + lift, ax = Math.abs(x);
       if (tailAt(x, y, z) < 0.02 && x > 0.45) return y > -0.2 ? [C.white] : [C.fur, Math.floor(y * 7) % 2 ? 0.78 : 1];
       if (headAt(x, y, z) < 0) {
         if (y > 0.68 && z > 0.02 && ear(ax, y, 0.1) < 0 && egg(x, y - 0.36, z - 0.06, 0.78, 0.6, 0.6) > 0) return [C.rose];
@@ -1103,9 +1124,9 @@ export function cat(budget: number, hat?: { top: number; part: (x: number, y: nu
   const part = new Uint8Array(f.n), step = f.scl[0];
   for (let i = 0; i < f.n; i++) {
     const x = home[i * 3] / unit, y = home[i * 3 + 1] / unit + lift, z = home[i * 3 + 2] / unit, ax = Math.abs(x);
-    if (i >= body || headAt(x, y, z) < 0.01 || hat?.part(x, y, z, step / unit)) part[i] = 1;
+    if (i >= body || headAt(x, y, z) < 0.01) part[i] = 1;
     else if (x > 0.45 && tailAt(x, y, z) < 0.02) part[i] = 2;
-    if (i < body && part[i] === 1 && !hat?.part(x, y, z, step / unit) && z > 0.2 && ((ax - 0.34) / 0.125) ** 2 + ((y - 0.36) / 0.165) ** 2 < 1) part[i] = Math.abs(y - 0.33) < (step / unit) * 0.55 ? 4 : 3;
+    if (i < body && part[i] === 1 && z > 0.2 && ((ax - 0.34) / 0.125) ** 2 + ((y - 0.36) / 0.165) ** 2 < 1) part[i] = Math.abs(y - 0.33) < (step / unit) * 0.55 ? 4 : 3;
   }
   const neck = (-0.12 - lift) * unit, root = [0.45 * unit, (-1.0 - lift) * unit];
   let yaw = 0, pitch = 0;
@@ -1484,8 +1505,7 @@ export function build(key: string, budget: number, small: boolean): Formation {
   else if (kind === "tool") f = logo(tools.find((t) => t.name === arg) ?? tools[0], budget);
   else if (kind === "photo") f = wall(arg, aspects[arg] ?? 1.5, budget, 0);
   else if (kind === "screen") f = wall(arg, aspects[arg] ?? 1.6, budget, 0.7);
-  else if (kind === "job") f = experience(arg, budget, small);
-  else if (kind === "bars") { const [asp, ...s] = arg.split(","); f = bars(budget, s.map((p) => p.split("-").map(Number) as [number, number]), Number(asp)); }
+  else if (kind === "graph") f = graph(budget, Number(arg) || 0.8);
   else f = (orders[kind] ?? cube)(budget);
   if (cache.size > 40) cache.delete(cache.keys().next().value!);
   if (key !== "skyline" || days.length) cache.set(id, f);
