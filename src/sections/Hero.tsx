@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Abbr from "@/ui/Abbr";
 import Stage from "@/ui/Stage";
 import { ask } from "@/boxes/orders";
 import { withEngine } from "@/boxes/store";
@@ -14,7 +15,7 @@ export default function Hero() {
     <section className="hero" aria-label="Introduction">
       <Stage id="hero" shape={shape} className="hero-stage"><img className="no-gl-only" src="/logo.svg" alt="" /></Stage>
       <div className="hero-copy">
-        <h1>I'm Eshayat. I tell boxes made of metal what to do, and they just do it.</h1>
+        <h1>I'm Eshayat. I tell <Abbr short="boxes made of metal" long="computers" /> what to do, and they just do it.</h1>
         <div className="hero-side">
           <p>Linux nerd, developer and designer from Bangladesh. These boxes take orders from you, too.</p>
           <div className="hero-try">
