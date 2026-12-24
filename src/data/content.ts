@@ -58,15 +58,6 @@ export const openSource = [
   { name: "Catppuccin theme", description: "Sleek Catppuccin mocha theme for Omarchy", link: "https://get.eshayat.com/omarchy-catppuccin-mocha-theme", shape: "cat" },
 ];
 
-export const stack = [
-  { title: "Interface", description: "Building responsive, interactive product surfaces.", tools: ["React", "NextJS", "Vite", "JavaScript", "TypeScript", "Tailwind CSS", "ShadCN"] },
-  { title: "Data & Auth", description: "Connecting products to storage, accounts, and permissions.", tools: ["PostgreSQL", "MongoDB", "Neon", "Firebase", "Clerk"] },
-  { title: "Backend", description: "Creating APIs and small services that support the app.", tools: ["Node.js", "Bun", "Express", "Python", "Go"] },
-  { title: "Shipping", description: "Keeping projects versioned, deployed, and maintainable.", tools: ["Git & GitLab", "Vercel", "Docker"] },
-  { title: "Design & Planning", description: "Turning rough ideas into usable interfaces and roadmaps.", tools: ["Figma", "tldraw"] },
-  { title: "Software I Love", description: "A few tools and environments I enjoy using day to day.", tools: ["Omarchy", "Zen Browser", "Ghostty", "Neovim", "Zed", "LocalSend"] },
-];
-
 export const jobs = [
   { role: "Designer & Developer", company: "Nooreyah", from: 2021 },
   { role: "Designer & Developer", company: "Royal Baking BD", from: 2021 },

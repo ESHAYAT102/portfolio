@@ -1,5 +1,6 @@
 import { siArchlinux } from "simple-icons";
 import { worldCountries } from "@/data/world-countries";
+import { tools, type Tool } from "@/data/tools";
 import { C } from "./themes";
 
 /**
@@ -838,6 +839,28 @@ function skyline(budget: number): Formation {
   return f;
 }
 
+/** A tool's logo, extruded, cropped to its own proportions. */
+function logo(t: Tool, budget: number): Formation {
+  const mark = new Path2D(t.path), plate = t.plate && new Path2D(t.plate.path), k = 5;
+  const probe = document.createElement("canvas"); probe.width = probe.height = 24 * k;
+  const g = probe.getContext("2d", { willReadFrequently: true })!; g.scale(k, k); g.fill(mark); if (plate) g.fill(plate);
+  const px = g.getImageData(0, 0, probe.width, probe.height).data;
+  let l = 24, r = 0, top = 24, low = 0, filled = 0;
+  for (let y = 0; y < 24 * k; y++) for (let x = 0; x < 24 * k; x++) if (px[(y * 24 * k + x) * 4 + 3] > 127) {
+    filled++; l = Math.min(l, x / k); r = Math.max(r, (x + 1) / k); top = Math.min(top, y / k); low = Math.max(low, (y + 1) / k);
+  }
+  const w = r - l, h = low - top, share = filled / (w * h * k * k);
+  // Solid logos spend their boxes on sharper edges, airy ones on thickness.
+  const f = raster(w / h, budget, share > 0.6 ? 2 : share > 0.4 ? 3 : 4, (c, cw) => {
+    const s = cw / w;
+    c.setTransform(s, 0, 0, s, -l * s, -top * s);
+    if (plate) { c.fillStyle = "#000"; c.fill(plate); c.fillStyle = "#fff"; }
+    c.fill(mark); c.setTransform(1, 0, 0, 1, 0, 0);
+  }, (u, v, p) => [C[plate && p[0] < 128 ? t.plate!.hue : t.paint ? t.paint(l + u * w, top + v * h) : t.hue]], [0.08, -0.38], 72);
+  f.w += 0.1; f.h += 0.1; f.sway = 0.42;
+  return f;
+}
+
 function stack(budget: number, groups = 6): Formation {
   const per = Math.floor(budget / groups), k = Math.floor(Math.sqrt(per / 1.9)), layers = 2;
   const kk = Math.floor(k * Math.sqrt(1.9 / layers));
@@ -848,20 +871,9 @@ function stack(budget: number, groups = 6): Formation {
     const corner = Math.hypot(Math.max(0, Math.abs(i - (kk - 1) / 2) - kk * 0.36), Math.max(0, Math.abs(j - (kk - 1) / 2) - kk * 0.36)) > kk * 0.14;
     put(f, q++, (i - (kk - 1) / 2) * e, 0.95 - g * 0.38 - l * e, (j - (kk - 1) / 2) * e, corner ? 0 : e * 0.97, corner ? 0 : e * 0.97, corner ? 0 : e * 0.97, paint[g]);
   }
-  const home = f.pos.slice(), per2 = kk * kk * layers;
-  f.tick = (t) => {
-    for (let i = 0; i < f.n; i++) {
-      const g = Math.floor(i / per2), on = g === picked.stack;
-      f.pos[i * 3] = home[i * 3] + (on ? 0.22 : 0);
-      f.pos[i * 3 + 2] = home[i * 3 + 2] + (on ? 0.22 : 0);
-      f.pos[i * 3 + 1] = home[i * 3 + 1] + (on ? Math.max(0, Math.sin(home[i * 3] * 9 + home[i * 3 + 2] * 7 - t * 5)) * 0.045 : 0);
-      f.shade[i] = picked.stack < 0 || on ? 1 : 0.45;
-    }
-  };
   f.sway = 0.12;
   return f;
 }
-export const picked = { stack: -1 };
 
 /** Three jobs on a real time axis: [start, end] as a fraction of the row. */
 function bars(budget: number, spans: [number, number][], aspect: number): Formation {
@@ -1288,6 +1300,7 @@ export function build(key: string, budget: number, small: boolean): Formation {
   const [kind, ...rest] = key.split(":"), arg = rest.join(":");
   if (kind === "logo") f = wordmark(budget, small);
   else if (kind === "text") f = text(arg, budget, small);
+  else if (kind === "tool") f = logo(tools.find((t) => t.name === arg) ?? tools[0], budget);
   else if (kind === "photo") f = wall(arg, aspects[arg] ?? 1.5, budget, 0);
   else if (kind === "screen") f = wall(arg, aspects[arg] ?? 1.6, budget, 0.7);
   else if (kind === "bars") { const [asp, ...s] = arg.split(","); f = bars(budget, s.map((p) => p.split("-").map(Number) as [number, number]), Number(asp)); }

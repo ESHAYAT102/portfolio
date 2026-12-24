@@ -9,10 +9,10 @@
 @property --rule { syntax: "<color>"; inherits: true; initial-value: #45475a; }
 @property --hue { syntax: "<color>"; inherits: true; initial-value: #cba6f7; }
 
-:root[data-flavour="mocha"] { color-scheme: dark; --base: #1e1e2e; --night: #11111b; --text: #cdd6f4; --subtext: #a6adc8; --line: #45475a; --raised: #313244; --accent: #cba6f7; --on-accent: #11111b; }
-:root[data-flavour="macchiato"] { color-scheme: dark; --base: #24273a; --night: #181926; --text: #cad3f5; --subtext: #a5adcb; --line: #494d64; --raised: #363a4f; --accent: #c6a0f6; --on-accent: #181926; }
-:root[data-flavour="frappe"] { color-scheme: dark; --base: #303446; --night: #232634; --text: #c6d0f5; --subtext: #a5adce; --line: #51576d; --raised: #414559; --accent: #ca9ee6; --on-accent: #232634; }
-:root[data-flavour="latte"] { color-scheme: light; --base: #eff1f5; --night: #11111b; --text: #4c4f69; --subtext: #5c5f77; --line: #bcc0cc; --raised: #ccd0da; --accent: #8839ef; --on-accent: #ffffff; }
+:root[data-flavour="mocha"] { color-scheme: dark; --base: #1e1e2e; --night: #11111b; --text: #cdd6f4; --subtext: #a6adc8; --line: #45475a; --raised: #313244; --accent: #cba6f7; --on-accent: #11111b; --c-mauve: #cba6f7; --c-blue: #89b4fa; --c-teal: #94e2d5; --c-green: #a6e3a1; --c-yellow: #f9e2af; --c-peach: #fab387; --c-red: #f38ba8; --c-metal: #cdd6f4; --c-rose: #f29bb2; }
+:root[data-flavour="macchiato"] { color-scheme: dark; --base: #24273a; --night: #181926; --text: #cad3f5; --subtext: #a5adcb; --line: #494d64; --raised: #363a4f; --accent: #c6a0f6; --on-accent: #181926; --c-mauve: #c6a0f6; --c-blue: #8aadf4; --c-teal: #8bd5ca; --c-green: #a6da95; --c-yellow: #eed49f; --c-peach: #f5a97f; --c-red: #ed8796; --c-metal: #cad3f5; --c-rose: #f29bb2; }
+:root[data-flavour="frappe"] { color-scheme: dark; --base: #303446; --night: #232634; --text: #c6d0f5; --subtext: #a5adce; --line: #51576d; --raised: #414559; --accent: #ca9ee6; --on-accent: #232634; --c-mauve: #ca9ee6; --c-blue: #8caaee; --c-teal: #81c8be; --c-green: #a6d189; --c-yellow: #e5c890; --c-peach: #ef9f76; --c-red: #e78284; --c-metal: #c6d0f5; --c-rose: #f29bb2; }
+:root[data-flavour="latte"] { color-scheme: light; --base: #eff1f5; --night: #11111b; --text: #4c4f69; --subtext: #5c5f77; --line: #bcc0cc; --raised: #ccd0da; --accent: #8839ef; --on-accent: #ffffff; --c-mauve: #8839ef; --c-blue: #1e66f5; --c-teal: #179299; --c-green: #40a02b; --c-yellow: #df8e1d; --c-peach: #fe640b; --c-red: #d20f39; --c-metal: #4c4f69; --c-rose: #f29bb2; }
 
 :root {
   --bg: var(--base); --fg: var(--text); --dim: var(--subtext); --rule: var(--line); --hue: var(--accent); --panel: var(--raised);
@@ -181,14 +181,19 @@ a, button { cursor: var(--cursor-hand, pointer); }
 .tip { position: absolute; translate: -50% calc(-100% - 28px); padding: 6px 10px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 14px; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 
 /* Stack */
-.stack { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 40px clamp(32px, 5vw, 96px); padding: 14svh var(--edge); }
-.stack .title { grid-column: 2; }
-.stack-stage { grid-area: 1 / 1 / 3 / 2; min-height: 72svh; }
-.stack-list li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 24px; padding: 20px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
-.stack-list h3 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; transition: color .25s; }
-.stack-list p { color: var(--dim); }
-.stack-list .tools { color: var(--fg); margin-top: 4px; }
-.stack-list .is-on h3 { color: var(--hue); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto 1fr; gap: 0 clamp(32px, 6vw, 112px); padding: 12svh var(--edge); min-height: 100svh; }
+.stack .title { grid-area: 2 / 2; margin-bottom: 40px; }
+.stack-show { grid-area: 1 / 1 / -1 / 2; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.stack-stage { flex: 1; width: 100%; min-height: 52svh; }
+.stack-name { font: 400 clamp(28px, 3.2vw, 52px)/1.1 var(--pixel); letter-spacing: -.02em; cursor: inherit; }
+.stack-wall { grid-area: 3 / 2; }
+.stack-wall li { display: grid; grid-template-columns: 160px auto; align-items: center; }
+.stack-wall h3 { font-size: 17px; font-weight: 400; color: var(--dim); cursor: inherit; }
+.stack-wall li > div { display: flex; }
+.stack-wall button { --size: clamp(56px, min(5vw, 9.6svh), 88px); width: var(--size); height: var(--size); display: grid; place-items: center; border-radius: 14px; transition: background .2s; }
+.stack-wall svg { width: 50%; height: 50%; fill: var(--ink); transition: transform .35s var(--out); }
+.stack-wall .is-on { background: var(--panel); }
+.stack-wall .is-on svg { transform: scale(1.18); }
 
 /* Experience */
 .experience { padding: 14svh var(--edge) 10svh; }
@@ -259,10 +264,13 @@ a, button { cursor: var(--cursor-hand, pointer); }
   .oss-stage { grid-area: auto; min-height: 0; height: 38svh; position: sticky; top: 56px; }
   .skyline-copy { grid-template-columns: 1fr; }
   .skyline-stage { height: 34svh; margin: 0 -12px; }
-  .stack { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .stack .title { grid-column: 1; }
-  .stack-stage { grid-area: auto; min-height: 0; height: 46svh; }
-  .stack-list li { grid-template-columns: 1fr; }
+  .stack { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 12px; padding: 10svh var(--edge); }
+  .stack .title, .stack-show, .stack-wall { grid-area: auto; margin: 0; }
+  .stack-stage { flex: none; min-height: 0; height: 34svh; }
+  .stack-wall li { grid-template-columns: 84px auto; }
+  .stack-wall h3 { font-size: 14px; line-height: 1.2; }
+  .stack-wall button { --size: min(64px, (100vw - 2 * var(--edge) - 84px) / 7); height: max(44px, var(--size)); border-radius: 10px; }
+  .stack-wall svg { width: 58%; height: auto; }
   .jobs li { padding-left: 0; height: 132px; }
   .jobs p { padding-top: 20px; gap: 2px 12px; font-size: 15px; }
   .certs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
