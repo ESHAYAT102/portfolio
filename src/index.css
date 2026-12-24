@@ -170,16 +170,55 @@ button { cursor: pointer; }
 .stack-wall .is-on svg { transform: scale(1.18); }
 
 /* Experience */
-.experience { padding: 14svh var(--edge) 10svh; }
-.jobs { position: relative; margin-top: 40px; }
-.jobs-stage { position: absolute; inset: 0; }
-.jobs li { display: flex; height: clamp(150px, 22svh, 210px); }
-/* Lines the label up with its bar, sliding left when a late start leaves too little room. */
-.jobs li::before { content: ""; flex: 0 1 calc(var(--from) * 100%); }
-.jobs p { position: relative; flex: 1 0 22em; align-self: flex-start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: clamp(20px, 5svh, 52px); font-size: 17px; color: var(--dim); pointer-events: none; }
-.jobs strong { color: var(--fg); font-weight: 500; font-size: clamp(24px, 2.6vw, 40px); letter-spacing: -.03em; line-height: 1.1; }
-.years { display: flex; margin-top: 8px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
-.years span { flex: 1; padding-top: 10px; }
+.xp > div { position: relative; min-height: 100svh; padding: 11svh var(--edge) 84px; }
+.xp > .pin { position: sticky; }
+.xp strong { display: block; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.xp li span { color: var(--dim); }
+.xp ol { margin: 0; padding: 0; list-style: none; }
+.xp button { text-align: left; }
+.xp-stage { min-height: 0; }
+.xp-picker { position: absolute; left: 50%; bottom: 20px; translate: -50%; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--panel); font-size: 14px; white-space: nowrap; }
+.xp-picker button { padding: 7px 12px; border-radius: 8px; color: var(--dim); }
+.xp-picker [aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+.xp-years { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.xp-years .xp-stage { margin: 4svh 5vw 3svh; }
+.xp-years ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.xp-years li { border-top: 2px solid var(--rule); transition: border-color .4s; }
+.xp-years li.is-on { border-color: var(--hue); }
+.xp-years li button { width: 100%; padding: 16px 0; opacity: .45; transition: opacity .4s; }
+.xp-years li.is-on button, .xp-years li button:hover { opacity: 1; }
+.xp-years strong { margin-bottom: 8px; font-size: clamp(20px, 2.6vw, 40px); }
+.xp-years li span { display: block; font-size: 16px; line-height: 1.5; }
+
+.xp-town { display: grid; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr); column-gap: 32px; }
+.xp-town .xp-stage { grid-area: 1 / 2 / 3 / 3; height: calc(89svh - 84px); }
+.xp-town ul { align-self: center; }
+.xp-town li button { padding: 16px 0; opacity: .45; transition: opacity .3s; }
+.xp-town li.is-on button { opacity: 1; }
+.xp-town strong { margin-bottom: 8px; font-size: clamp(28px, 3.4vw, 52px); }
+.xp-town li span { font-size: 17px; }
+
+.xp-log { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(12px, 3vw, 48px); height: calc(76svh - 84px); margin-top: 3svh; }
+.xp-log .xp-stage { height: 100%; }
+.xp-log ol { display: grid; grid-template-rows: repeat(4, 1fr); }
+.xp-log li { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 4px 20px; }
+.xp-log strong { font-size: clamp(26px, 4.2vw, 64px); }
+.xp-log li span { font-size: clamp(15px, 1.3vw, 19px); }
+
+.xp-board { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.xp-board .xp-stage { min-height: 50svh; margin: 24px 0; }
+.xp-board ul { display: flex; justify-content: space-between; gap: 24px; font-size: 16px; line-height: 1.5; }
+.xp-board li span { display: block; }
+
+.xp-hats { display: grid; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; }
+.xp-hats .xp-stage { grid-area: 1 / 1 / 5 / 2; }
+.xp-hats .title { grid-area: 2 / 2; font-size: clamp(24px, 2.4vw, 36px); color: var(--dim); }
+.xp-hats ul { grid-area: 3 / 2; display: grid; margin-top: 24px; }
+.xp-hats li { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); transition: opacity .25s, transform .5s var(--out); }
+.xp-hats li.is-on { opacity: 1; transform: none; transition-delay: .15s; }
+.xp-hats strong { margin-bottom: 20px; font-size: clamp(36px, 6vw, 96px); line-height: .98; }
+.xp-hats li span { display: block; font-size: clamp(17px, 1.6vw, 24px); line-height: 1.45; }
 
 /* Certificates */
 .certs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: 32px clamp(32px, 5vw, 96px); padding: 14svh var(--edge) 20svh; }
@@ -250,9 +289,27 @@ button { cursor: pointer; }
   .stack-wall button { --size: min(64px, (100vw - 2 * var(--edge) - 84px) / 7); height: max(44px, var(--size)); border-radius: 10px; }
   .stack-wall svg { width: 58%; height: auto; }
   .contact-mail { font-size: 8.4vw; }
-  .jobs li { height: 132px; }
-  .jobs li::before { content: none; }
-  .jobs p { flex: 1; padding-top: 20px; gap: 2px 12px; font-size: 15px; }
+  .xp-picker span { display: none; }
+  .xp-picker button { min-width: 44px; padding: 10px 12px; text-align: center; }
+  .xp-years ul { grid-template-columns: 1fr; gap: 0; }
+  .xp-years li button { padding: 10px 0; }
+  .xp-years strong { margin-bottom: 2px; }
+  .xp-years li span { display: inline; margin-right: 12px; font-size: 14px; }
+  .xp-town { grid-template: auto auto auto / minmax(0, 1fr); }
+  .xp-town .xp-stage { grid-area: 2 / 1; height: 46svh; }
+  .xp-town li button { padding: 8px 0; }
+  .xp-town strong { margin-bottom: 2px; font-size: 24px; }
+  .xp-town li span { font-size: 15px; }
+  .xp-log strong { width: 100%; }
+  .xp-board { align-content: center; grid-template-rows: auto auto auto; }
+  .xp-board .xp-stage { min-height: 0; height: 74vw; margin: 32px -8px; }
+  .xp-board ul { display: grid; gap: 12px; font-size: 15px; }
+  .xp-board li span { display: inline; margin-right: 12px; }
+  .xp-hats { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  .xp-hats .xp-stage { grid-area: 1 / 1; }
+  .xp-hats .title { grid-area: 2 / 1; }
+  .xp-hats ul { grid-area: 3 / 1; margin-top: 8px; }
+  .xp-hats strong { margin-bottom: 8px; }
   .certs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .certs-stage { grid-area: auto; height: 40svh; order: 1; }
   .certs-list { order: 2; }

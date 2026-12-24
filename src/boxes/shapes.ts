@@ -2,6 +2,7 @@ import { siArchlinux } from "simple-icons";
 import { worldCountries } from "@/data/world-countries";
 import { tools, type Tool } from "@/data/tools";
 import { C } from "./themes";
+import { experience } from "./experience";
 
 /**
  * A formation is a set of box targets. Coordinates are normalised so the
@@ -45,7 +46,7 @@ const rand = (() => {
   };
 })();
 
-function make(n: number, w: number, h: number, rot: [number, number] = [0, 0]): Formation {
+export function make(n: number, w: number, h: number, rot: [number, number] = [0, 0]): Formation {
   const quat = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) quat[i * 4 + 3] = 1;
   return {
@@ -55,13 +56,13 @@ function make(n: number, w: number, h: number, rot: [number, number] = [0, 0]): 
   };
 }
 
-function put(f: Formation, i: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, col = 0, shade = 1, glow = 0) {
+export function put(f: Formation, i: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, col = 0, shade = 1, glow = 0) {
   f.pos[i * 3] = x; f.pos[i * 3 + 1] = y; f.pos[i * 3 + 2] = z;
   f.scl[i * 3] = sx; f.scl[i * 3 + 1] = sy; f.scl[i * 3 + 2] = sz;
   f.col[i] = col; f.shade[i] = shade; f.glow[i] = glow;
 }
 
-function setAxis(f: Formation, i: number, ax: number, ay: number, az: number, angle: number) {
+export function setAxis(f: Formation, i: number, ax: number, ay: number, az: number, angle: number) {
   const s = Math.sin(angle / 2);
   f.quat[i * 4] = ax * s; f.quat[i * 4 + 1] = ay * s; f.quat[i * 4 + 2] = az * s; f.quat[i * 4 + 3] = Math.cos(angle / 2);
 }
@@ -79,19 +80,19 @@ const box = (x: number, y: number, z: number, a: number, b: number, c: number, r
   const qx = Math.abs(x) - a + r, qy = Math.abs(y) - b + r, qz = Math.abs(z) - c + r;
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r;
 };
-const tube = (a: number, b: number, along: number, r: number, h: number) => {
+export const tube = (a: number, b: number, along: number, r: number, h: number) => {
   const d = Math.hypot(a, b) - r, e = Math.abs(along) - h;
   return Math.min(Math.max(d, e), 0) + Math.hypot(Math.max(d, 0), Math.max(e, 0));
 };
-const rod = (x: number, y: number, z: number, p: number[], q: number[], r: number) => {
+export const rod = (x: number, y: number, z: number, p: number[], q: number[], r: number) => {
   const bx = q[0] - p[0], by = q[1] - p[1], bz = q[2] - p[2];
   const t = Math.min(1, Math.max(0, ((x - p[0]) * bx + (y - p[1]) * by + (z - p[2]) * bz) / (bx * bx + by * by + bz * bz)));
   return Math.hypot(x - p[0] - bx * t, y - p[1] - by * t, z - p[2] - bz * t) - r;
 };
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-type Paint = [col: number, shade?: number, glow?: number];
+export type Paint = [col: number, shade?: number, glow?: number];
 type Solid = {
   size: [number, number, number];
   sdf: (x: number, y: number, z: number, cell: number) => number;
@@ -99,7 +100,7 @@ type Solid = {
 };
 
 /** Carve a solid into surface boxes, sizing the boxes to use most of the budget. */
-function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pad = 0.98): Formation {
+export function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pad = 0.98): Formation {
   const [sx, sy, sz] = s.size;
   let cell = Math.sqrt((2 * (sx * sy + sy * sz + sx * sz)) / budget) * 0.92;
   let hits: number[] = [];
@@ -133,7 +134,7 @@ function voxelize(s: Solid, budget: number, rot: [number, number], extra = 0, pa
 }
 
 /** Extrude anything that can be drawn on a 2D canvas. */
-function raster(
+export function raster(
   aspect: number, budget: number, depth: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void,
   paint: (u: number, v: number, px: Uint8ClampedArray) => Paint, rot: [number, number] = [0, 0], maxRows = 64,
 ): Formation {
@@ -1031,10 +1032,10 @@ function voice(budget: number): Formation {
 }
 
 /** A small sitting cat. It blinks, swishes its tail and watches the pointer. */
-function cat(budget: number): Formation {
+export function cat(budget: number, hat?: { top: number; part: (x: number, y: number, z: number, e: number) => Paint | null }): Formation {
   const egg = (x: number, y: number, z: number, a: number, b: number, c: number) => (Math.hypot(x / a, y / b, z / c) - 1) * Math.min(a, b, c);
   const tail = [[0.2, -0.98, -0.34], [0.62, -1.0, -0.36], [0.88, -0.78, -0.32], [0.93, -0.48, -0.28], [0.8, -0.22, -0.26], [0.86, 0.0, -0.26]];
-  const S = 2.5, unit = 2 / S, lift = 0.06, whiskers = 6;
+  const high = Math.max(0, (hat?.top ?? 0) - 1.19), S = 2.5 + high, unit = 2 / S, lift = 0.06 + high / 2, whiskers = 6;
   const tailAt = (x: number, y: number, z: number) => {
     let d = 9;
     for (let i = 1; i < tail.length; i++) d = Math.min(d, rod(x, y, z, tail[i - 1], tail[i], 0.105));
@@ -1051,9 +1052,10 @@ function cat(budget: number): Formation {
     egg(Math.abs(x) - 0.1, y - 0.14, z - 0.6, 0.15, 0.11, 0.1),
   );
   const f = voxelize({
-    size: [2.2, S, 1.5],
-    sdf: (x, y0, z) => {
+    size: [2.2, S, hat ? 1.9 : 1.5],
+    sdf: (x, y0, z, cell) => {
       const y = y0 + lift, ax = Math.abs(x);
+      if (hat?.part(x, y, z, cell)) return -1;
       return Math.min(
         headAt(x, y, z), tailAt(x, y, z),
         egg(x, y + 0.56, z + 0.03, 0.52, 0.62, 0.46),
@@ -1062,7 +1064,8 @@ function cat(budget: number): Formation {
       );
     },
     paint: (x, y0, z, cell) => {
-      const y = y0 + lift, ax = Math.abs(x);
+      const y = y0 + lift, ax = Math.abs(x), worn = hat?.part(x, y, z, cell);
+      if (worn) return worn;
       if (tailAt(x, y, z) < 0.02 && x > 0.45) return y > -0.2 ? [C.white] : [C.fur, Math.floor(y * 7) % 2 ? 0.78 : 1];
       if (headAt(x, y, z) < 0) {
         if (y > 0.68 && z > 0.02 && ear(ax, y, 0.1) < 0 && egg(x, y - 0.36, z - 0.06, 0.78, 0.6, 0.6) > 0) return [C.rose];
@@ -1098,9 +1101,9 @@ function cat(budget: number): Formation {
   const part = new Uint8Array(f.n), step = f.scl[0];
   for (let i = 0; i < f.n; i++) {
     const x = home[i * 3] / unit, y = home[i * 3 + 1] / unit + lift, z = home[i * 3 + 2] / unit, ax = Math.abs(x);
-    if (i >= body || headAt(x, y, z) < 0.01) part[i] = 1;
+    if (i >= body || headAt(x, y, z) < 0.01 || hat?.part(x, y, z, step / unit)) part[i] = 1;
     else if (x > 0.45 && tailAt(x, y, z) < 0.02) part[i] = 2;
-    if (i < body && part[i] === 1 && z > 0.2 && ((ax - 0.34) / 0.125) ** 2 + ((y - 0.36) / 0.165) ** 2 < 1) part[i] = Math.abs(y - 0.33) < (step / unit) * 0.55 ? 4 : 3;
+    if (i < body && part[i] === 1 && !hat?.part(x, y, z, step / unit) && z > 0.2 && ((ax - 0.34) / 0.125) ** 2 + ((y - 0.36) / 0.165) ** 2 < 1) part[i] = Math.abs(y - 0.33) < (step / unit) * 0.55 ? 4 : 3;
   }
   const neck = (-0.12 - lift) * unit, root = [0.45 * unit, (-1.0 - lift) * unit];
   let yaw = 0, pitch = 0;
@@ -1479,6 +1482,7 @@ export function build(key: string, budget: number, small: boolean): Formation {
   else if (kind === "tool") f = logo(tools.find((t) => t.name === arg) ?? tools[0], budget);
   else if (kind === "photo") f = wall(arg, aspects[arg] ?? 1.5, budget, 0);
   else if (kind === "screen") f = wall(arg, aspects[arg] ?? 1.6, budget, 0.7);
+  else if (kind === "job") f = experience(arg, budget, small);
   else if (kind === "bars") { const [asp, ...s] = arg.split(","); f = bars(budget, s.map((p) => p.split("-").map(Number) as [number, number]), Number(asp)); }
   else f = (orders[kind] ?? cube)(budget);
   if (cache.size > 40) cache.delete(cache.keys().next().value!);
