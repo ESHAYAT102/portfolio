@@ -33,6 +33,7 @@ export const projects = [
   { name: "eshOS", description: "Arch Linux with an island desktop", link: "https://eshos.eshayat.com", shape: screen("eshos") },
   { name: "e3code", description: "T3 Code in your terminal", link: "https://get.eshayat.com/e3code", shape: "e3" },
   { name: "Xenon", description: "GitHub with Raycast and Twitter", link: "https://xenon.eshayat.com", shape: "xenon" },
+  { name: "Remail", description: "Web email client for Resend and Gmail", link: "https://mail.eshayat.com", shape: screen("remail") },
   { name: "Argus", description: "env manager right in your terminal", link: "https://get.eshayat.com/argus", shape: "eye" },
   { name: "ESYT", description: "Automated React project scaffolding tool", link: "https://esyt.eshayat.com", shape: screen("esyt") },
   { name: "MarkDown", description: "Markdown preview utility tool", link: "https://markdown.eshayat.com", shape: "markdown" },
