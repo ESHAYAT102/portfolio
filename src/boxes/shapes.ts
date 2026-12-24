@@ -335,40 +335,6 @@ function globe(budget: number): Formation {
   return f;
 }
 
-let moonPixels: { d: Uint8ClampedArray; s: number } | null = null;
-export async function loadMoon() {
-  if (moonPixels) return;
-  const img = new Image();
-  img.src = "/photography/Moon.webp";
-  await img.decode();
-  const s = 200, cv = document.createElement("canvas");
-  cv.width = cv.height = s;
-  const c = cv.getContext("2d", { willReadFrequently: true })!;
-  // The disc sits in the middle of the frame; crop straight to it.
-  const R = img.width * 0.0775, cx = img.width * 0.4925, cy = img.height * 0.5185;
-  c.drawImage(img, cx - R, cy - R, R * 2, R * 2, 0, 0, s, s);
-  moonPixels = { d: c.getImageData(0, 0, s, s).data, s };
-}
-
-function moon(budget: number): Formation {
-  const n = budget, f = make(n, 2.2, 2.2, [0.05, 0.25]), s = Math.sqrt((4 * Math.PI) / n);
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963;
-    const x = Math.cos(a) * r, z = Math.sin(a) * r;
-    let l = 0.7;
-    if (moonPixels) {
-      const m = moonPixels, u = Math.floor((x * 0.9 * 0.5 + 0.5) * m.s), v = Math.floor((0.5 - y * 0.9 * 0.5) * m.s);
-      const o = (v * m.s + u) * 4;
-      l = clamp((m.d[o] / 255 - 0.42) / 0.42);
-    }
-    const R = 0.95 + l * 0.05;
-    put(f, i, x * R, y * R, z * R, s * 0.93, s * 0.93, s * 1.4, C.white, 0.05 + l ** 1.7 * 0.95);
-    face(f, i, x, y, z);
-  }
-  f.spin = 0.12; f.matte = 0.9;
-  return f;
-}
-
 function saturn(budget: number): Formation {
   const planet = Math.floor(budget * 0.42), ring = budget - planet;
   const f = make(budget, 2.5, 1.75, [0.34, 0.2]), s = Math.sqrt((4 * Math.PI * 0.27) / planet);
@@ -864,20 +830,6 @@ function logo(t: Tool, budget: number): Formation {
   return f;
 }
 
-function stack(budget: number, groups = 6): Formation {
-  const per = Math.floor(budget / groups), k = Math.floor(Math.sqrt(per / 1.9)), layers = 2;
-  const kk = Math.floor(k * Math.sqrt(1.9 / layers));
-  const f = make(kk * kk * layers * groups, 1.7, 2.35, [0.42, -0.6]), e = 1.15 / kk;
-  const paint = [C.mauve, C.blue, C.teal, C.green, C.peach, C.red];
-  let q = 0;
-  for (let g = 0; g < groups; g++) for (let i = 0; i < kk; i++) for (let j = 0; j < kk; j++) for (let l = 0; l < layers; l++) {
-    const corner = Math.hypot(Math.max(0, Math.abs(i - (kk - 1) / 2) - kk * 0.36), Math.max(0, Math.abs(j - (kk - 1) / 2) - kk * 0.36)) > kk * 0.14;
-    put(f, q++, (i - (kk - 1) / 2) * e, 0.95 - g * 0.38 - l * e, (j - (kk - 1) / 2) * e, corner ? 0 : e * 0.97, corner ? 0 : e * 0.97, corner ? 0 : e * 0.97, paint[g]);
-  }
-  f.sway = 0.12;
-  return f;
-}
-
 /** Three jobs on a real time axis: [start, end] as a fraction of the row. */
 function bars(budget: number, spans: [number, number][], aspect: number): Formation {
   const deep = 3, thick = 4, w = 2, h = 2 / aspect;
@@ -1321,11 +1273,11 @@ function clouds(budget: number, aspect: number): Formation {
   return f;
 }
 
-/** Everything a visitor can ask for by name. */
+/** Shapes by name. */
 export const orders: Record<string, (n: number) => Formation> = {
-  cube, rubik, globe, moon, saturn, f1, camera, arch, music, bell, icons, orbit, voice, cat, keyboard, eye, envelope, terminal, markdown,
+  cube, rubik, globe, saturn, f1, camera, arch, music, bell, icons, orbit, voice, cat, keyboard, eye, envelope, terminal, markdown,
   rack: (n) => rack(n, false), house: (n) => rack(n, true), confetti: (n) => confetti(n, false), popper: (n) => confetti(n, true),
-  grass, stack: (n) => stack(n), skyline, xenon: (n) => tile("Xe", n, C.teal), e3: (n) => tile("e3", n, C.mauve), prompt: (n) => tile(">_", n, C.blue),
+  grass, skyline, xenon: (n) => tile("Xe", n, C.teal), e3: (n) => tile("e3", n, C.mauve), prompt: (n) => tile(">_", n, C.blue),
 };
 
 export const aspects: Record<string, number> = {};

@@ -4,7 +4,6 @@ import "lenis/dist/lenis.css";
 import { boot, engine } from "@/boxes/store";
 import { flavourNames, type FlavourName } from "@/boxes/themes";
 import Header from "@/ui/Header";
-import Prompt from "@/ui/Prompt";
 import Stage from "@/ui/Stage";
 import VimScroll from "@/ui/VimScroll";
 import Hero from "@/sections/Hero";
@@ -57,7 +56,6 @@ export default function App() {
   useEffect(() => {
     const read = () => {
       let t = "";
-      if (!document.documentElement.classList.contains("is-ordering"))
       document.querySelectorAll<HTMLElement>("section[data-tone], footer[data-tone]").forEach((el) => {
         const r = el.getBoundingClientRect(), mid = window.innerHeight * 0.55;
         if (r.top < mid && r.bottom > mid) t = el.dataset.tone!;
@@ -70,8 +68,7 @@ export default function App() {
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
-    window.addEventListener("ordering", read);
-    return () => { window.removeEventListener("scroll", read); window.removeEventListener("ordering", read); };
+    return () => window.removeEventListener("scroll", read);
   }, []);
 
   return (
@@ -85,7 +82,6 @@ export default function App() {
           <Contact />
         </div>
       ) : <div className="page"><NotFound /></div>}
-      <Prompt flavour={flavour} setFlavour={setFlavour} />
     </ReactLenis>
   );
 }

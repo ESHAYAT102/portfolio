@@ -4,7 +4,7 @@ import {
   PlaneGeometry, PointLight, PMREMGenerator, Euler, Scene, ShadowMaterial, SphereGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer,
   type WebGLRenderTarget,
 } from "three";
-import { aspects, build, loadMoon, type Formation } from "./shapes";
+import { aspects, build, type Formation } from "./shapes";
 import { flavours, paints, type FlavourName } from "./themes";
 
 /** One world unit is this many CSS pixels at the page plane. */
@@ -70,8 +70,6 @@ export class BoxEngine {
   private since = 0;
   private side = 0;
   private stages = new Map<string, Stage>();
-  private override: string | null = null;
-  private overrideEl: HTMLElement | null = null;
   private active: HTMLElement | null = null;
   private place = { x: 0, y: 0, s: 1, ox: 0, oy: 0, first: true, fresh: true };
   private rx = 0; private ry = 0; private spinY = 0; private dragV = 0; private dragX = 0; private dragXV = 0;
@@ -84,7 +82,6 @@ export class BoxEngine {
   private dpr = 1; private top = 1; private native = 1; private sharp = false; private climbs = 0; private slow = 0; private fast = 0; private frame = 0; private still = 0;
   private calm: boolean;
   private light = false;
-  private fallen = 0;
   private m4 = new Matrix4(); private eul = new Euler();
   private o = new Vector3(); private d = new Vector3();
   private off: (() => void)[] = [];
@@ -153,7 +150,6 @@ export class BoxEngine {
       this.hold[i] = 0;
     }
     this.colours(1);
-    void loadMoon().catch(() => {});
   }
 
   // ── Public surface ───────────────────────────────────────────────────────
@@ -168,8 +164,6 @@ export class BoxEngine {
     this.stages.set(id, { el, key: key ?? this.stages.get(id)?.key ?? "cube" });
     this.still = 0;
   }
-
-  order(key: string | null, el: HTMLElement | null) { this.override = key; this.overrideEl = el; this.still = 0; }
 
   preload(src: string) {
     let t = this.textures.get(src);
@@ -199,9 +193,6 @@ export class BoxEngine {
       for (let k = 0; k < 3; k++) this.v[o + k] += (this.p[o + k] / l + this.seed[i * 4 + k] * 0.7) * f;
     }
   }
-
-  /** sudo rm -rf / */
-  collapse() { this.fallen = 2.6; this.still = 0; }
 
   setFlavour(name: FlavourName, tone?: "accent") {
     const f = flavours[name];
@@ -335,16 +326,13 @@ export class BoxEngine {
 
   // ── Direction ────────────────────────────────────────────────────────────
   private direct() {
-    let el: HTMLElement | null = null, key = "";
-    if (this.override && this.overrideEl) { el = this.overrideEl; key = this.override; } else {
-      let best = Infinity;
-      for (const s of this.stages.values()) {
-        const r = s.el.getBoundingClientRect();
-        if (!r.height) continue;
-        let d = Math.abs(r.top + r.height / 2 - this.H / 2) - Math.min(r.height, this.H) * 0.25;
-        if (s.el === this.active) d -= this.H * 0.06;
-        if (d < best) { best = d; el = s.el; key = s.key; }
-      }
+    let el: HTMLElement | null = null, key = "", best = Infinity;
+    for (const s of this.stages.values()) {
+      const r = s.el.getBoundingClientRect();
+      if (!r.height) continue;
+      let d = Math.abs(r.top + r.height / 2 - this.H / 2) - Math.min(r.height, this.H) * 0.25;
+      if (s.el === this.active) d -= this.H * 0.06;
+      if (d < best) { best = d; el = s.el; key = s.key; }
     }
     if (!el) return;
     const swap = el !== this.active;
@@ -464,7 +452,7 @@ export class BoxEngine {
     if (!f.photo && Math.abs(this.dragV) < 0.01 && !f.spin) this.spinY *= Math.exp(-dt * 0.35);
 
     // Nothing is moving: skip the work and keep the laptop cool.
-    const idle = !f.tick && !f.spin && (!f.sway || this.calm) && this.since > 3 && moved < 0.0005 && !this.fallen && !this.shocks.length;
+    const idle = !f.tick && !f.spin && (!f.sway || this.calm) && this.since > 3 && moved < 0.0005 && !this.shocks.length;
     this.still = idle && Math.abs(m.x - m.sx) + Math.abs(m.y - m.sy) < 0.3 ? this.still + 1 : 0;
     if (this.still > 40) return;
 
@@ -485,7 +473,7 @@ export class BoxEngine {
 
     if (this.sheet.material.map) {
       const o = this.sheet.material;
-      if (this.since > (this.calm ? 0.4 : 1.75) && !this.fallen) o.opacity = Math.min(1, o.opacity + dt * 2.6); else o.opacity = 0;
+      if (this.since > (this.calm ? 0.4 : 1.75)) o.opacity = Math.min(1, o.opacity + dt * 2.6); else o.opacity = 0;
       this.sheet.visible = o.opacity > 0;
     }
 
@@ -515,10 +503,6 @@ export class BoxEngine {
     const damp = this.calm ? 52 : 2 * Math.sqrt(k) * (0.74 + 0.26 * set), swirl = this.calm ? 0 : 26 * (1 - set);
     const decay = Math.exp(-damp * dt), grow = 1 - Math.exp(-dt * 8), turn = 1 - Math.exp(-dt * (6 + set * 16));
     const lock = Math.min(1, Math.max(0, (this.since - 1.5) / 0.5)) ** 2;
-    const falling = this.fallen > 0;
-    if (falling) this.fallen = Math.max(0, this.fallen - dt);
-    const drop = this.fallen > 0.9;
-    if (falling && !drop) this.since = Math.min(this.since, 0.2);
 
     // Pointer ray in formation space.
     const m = this.mouse;
@@ -543,9 +527,7 @@ export class BoxEngine {
       const o = i * 3, w = i * 4, j = map[i], jo = j * 3, jw = j * 4;
       let x = p[o], y = p[o + 1], z = p[o + 2], a = v[o], b = v[o + 1], c = v[o + 2], tiltX = 0, tiltY = 0;
       const r = seed[w + 3];
-      if (drop) {
-        b -= 9 * dt * (0.6 + r); x += a * dt; y += b * dt; z += c * dt;
-      } else if (hold[i] > 0) {
+      if (hold[i] > 0) {
         hold[i] -= dt;
         a *= 0.9; b *= 0.9; c *= 0.9; x += a * dt; y += b * dt; z += c * dt;
       } else {
