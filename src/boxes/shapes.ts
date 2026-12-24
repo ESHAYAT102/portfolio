@@ -1319,16 +1319,21 @@ function plane(budget: number, aspect: number): Formation {
 
   // Clouds are round puffs snapped to a grid.
   const sky: { x: number; y: number; z: number; go: number; from: number; to: number }[] = [], puffs: number[] = [], g = aspect < 1 ? 0.042 : 0.027;
-  const spots = aspect < 1 ? [[-0.6, 0.34, 1], [0.5, 0.12, 0.8], [-0.3, -0.3, 0.9]] : [[-0.72, 0.3, 1.15], [0.62, 0.32, 0.85], [0.08, 0.38, 0.6], [-0.42, -0.22, 0.7], [0.78, -0.16, 1]];
+  // The view widens with depth, so clouds must travel past the footer's own edge before they wrap round.
+  const edge = 1 + (0.55 * Math.tan((22 * Math.PI) / 360)) / (H / 2) + 0.5;
+  // How far round the loop, how high, how big. Even steps in each row keep the next cloud close behind the last.
+  const spots = aspect < 1
+    ? [[0.22, 0.34, 1], [0.72, 0.36, 0.8], [0.47, 0.14, 0.8], [0.97, 0.12, 0.9], [0.3, -0.3, 0.9], [0.8, -0.27, 0.8]]
+    : [[0.25, 0.3, 1.15], [0.5, 0.38, 0.7], [0.75, 0.31, 0.95], [0, 0.36, 0.85], [0.375, -0.22, 0.75], [0.625, -0.25, 0.7], [0.875, -0.16, 1], [0.125, -0.19, 0.85]];
   const most = budget - sheet.length - dashes;
-  spots.forEach(([x, y, s], n) => {
+  spots.forEach(([round, y, s], n) => {
     const from = puffs.length / 3, blobs = [[-0.02, 0.03, 0.115], [-0.15, -0.02, 0.085], [0.13, 0.005, 0.1], [-0.25, -0.045, 0.058], [0.25, -0.035, 0.068]].map((b) => b.map((v) => v * s));
     const inside = (a: number, b: number, c: number) => b > -0.085 * s && blobs.some(([p, q, r]) => Math.hypot(a - p, (b - q) * (b < q ? 0.45 : 1), c * 1.25) < r);
     for (let a = -14; a <= 14; a++) for (let b = -5; b <= 7; b++) for (let c = -5; c <= 5; c++) {
       const [p, q, r] = [a * g, b * g, c * g];
       if (puffs.length / 3 < most && inside(p, q, r) && !(inside(p + g, q, r) && inside(p - g, q, r) && inside(p, q + g, r) && inside(p, q - g, r) && inside(p, q, r + g) && inside(p, q, r + g * 2))) puffs.push(p, q, r);
     }
-    sky.push({ x, y: y * H, z: -0.35 - (n % 2) * 0.2, go: 0.026, from, to: puffs.length / 3 });
+    sky.push({ x: (round * 2 - 1) * edge, y: y * H, z: -0.35 - (n % 2) * 0.2, go: 0.026, from, to: puffs.length / 3 });
   });
   const many = puffs.length / 3, trail = sheet.length + many, f = make(trail + dashes, 2, H, [0, 0]);
   f.tele = new Uint8Array(f.n);
@@ -1355,7 +1360,7 @@ function plane(budget: number, aspect: number): Formation {
     });
     for (const c of sky) {
       c.x += c.go * dt;
-      if (c.x > 1.35) c.x = -1.35;
+      if (c.x > edge) c.x -= edge * 2;
       const jump = Math.abs(f.pos[(sheet.length + c.from) * 3] - c.x - puffs[c.from * 3]) > 0.5 ? 1 : 0;
       for (let i = c.from; i < c.to; i++) { f.pos[(sheet.length + i) * 3] = c.x + puffs[i * 3]; f.tele![sheet.length + i] = jump; }
     }
