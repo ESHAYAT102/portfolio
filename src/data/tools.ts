@@ -1,6 +1,6 @@
 import {
   siBun, siClerk, siDocker, siExpress, siFirebase, siGhostty, siGit, siGithub, siGitlab, siGo, siJavascript, siLocalsend, siMongodb, siNeon, siNeovim, siNextdotjs,
-  siNodedotjs, siOmarchy, siPostgresql, siPython, siReact, siShadcnui, siTailwindcss, siTldraw, siTypescript, siVercel, siVite, siZedindustries, siZenbrowser,
+  siNodedotjs, siPostgresql, siPython, siReact, siShadcnui, siTailwindcss, siTldraw, siTypescript, siVercel, siVite, siZedindustries, siZenbrowser,
 } from "simple-icons";
 import type { C } from "@/boxes/themes";
 
@@ -56,7 +56,6 @@ export const toolbox: { title: string; tools: Tool[] }[] = [
     { name: "tldraw", path: siTldraw.path, hue: "metal" },
   ] },
   { title: "Software I Love", tools: [
-    { name: "Omarchy", path: siOmarchy.path, hue: "green" },
     { name: "Zen Browser", path: siZenbrowser.path, hue: "peach" },
     { name: "Ghostty", path: siGhostty.path, hue: "blue" },
     { name: "Neovim", path: siNeovim.path, hue: "green", paint: (x) => (x < 7.6 ? "blue" : "green") },

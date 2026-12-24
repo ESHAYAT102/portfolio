@@ -14,7 +14,7 @@ const words: Record<string, string> = {
   moon: "moon", cube: "cube", box: "cube", rubik: "rubik", rubiks: "rubik", "rubik's cube": "rubik", "rubiks cube": "rubik",
   f1: "f1", "f1 car": "f1", car: "f1", "formula 1": "f1", race: "f1", max: "f1", saturn: "saturn", space: "saturn", planet: "saturn",
   earth: "globe", globe: "globe", world: "globe", bangladesh: "globe", dhaka: "globe", home: "globe",
-  arch: "arch", linux: "arch", "arch btw": "arch", btw: "arch", server: "rack", homelab: "rack", rack: "rack", house: "house",
+  arch: "arch", linux: "arch", "arch btw": "arch", btw: "arch", omarchy: "arch", server: "rack", homelab: "rack", rack: "rack", house: "house",
   music: "music", song: "music", dance: "music", bell: "bell", notification: "bell", icons: "icons", orbit: "orbit", atom: "orbit",
   cat: "cat", meow: "cat", catppuccin: "cat", kitty: "cat", keyboard: "keyboard", type: "keyboard", eye: "eye", argus: "eye",
   mail: "envelope", email: "envelope", terminal: "terminal", markdown: "markdown",
