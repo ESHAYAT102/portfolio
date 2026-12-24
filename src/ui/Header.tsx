@@ -23,7 +23,9 @@ export default function Header({ flavour, setFlavour }: { flavour: FlavourName; 
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
     // Whole pixels only: Lenis never settles on a target ending in .5, and holds the page there.
-    lenis.scrollTo(Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const top = Math.round(el.getBoundingClientRect().top + window.scrollY), far = Math.abs(top - window.scrollY);
+    // Ease in and out, and take longer over longer trips, so the page visibly travels there.
+    lenis.scrollTo(top, { duration: Math.min(3.6, 1.4 + far / 5000), easing: (t) => (1 - Math.cos(Math.PI * t)) / 2 });
   };
   useEffect(() => {
     let last = window.scrollY;
