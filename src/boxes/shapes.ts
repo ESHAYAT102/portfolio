@@ -896,7 +896,7 @@ function cat(budget: number): Formation {
       const y = y0 + lift, ax = Math.abs(x);
       if (tailAt(x, y, z) < 0.02 && x > 0.45) return y > -0.2 ? [C.white] : [C.fur, Math.floor(y * 7) % 2 ? 0.78 : 1];
       if (headAt(x, y, z) < 0) {
-        if (y > 0.68 && z > 0.02 && ear(ax, y, 0.1) < 0) return [C.rose];
+        if (y > 0.68 && z > 0.02 && ear(ax, y, 0.1) < 0 && egg(x, y - 0.36, z - 0.06, 0.78, 0.6, 0.6) > 0) return [C.rose];
         if (z > 0.2) {
           const row = Math.round((y - 0.2) / cell), col = Math.floor(ax / cell + 0.01);
           if ((row === 0 && col < 2) || (row === 1 && col < 3)) return [C.rose, 0.8];
