@@ -16,9 +16,7 @@ export default function About() {
           place, <Abbr short="ig" long="I guess" /> :)
         </p>
         <p>
-          I maintain personal <Abbr short="FOSS" long="free and open source software" /> projects like{" "}
-          <a href="https://xenon.eshayat.com" target="_blank" rel="noopener">Xenon</a> and{" "}
-          <a href="https://gitlab.eshayat.com/eshayat/archon" target="_blank" rel="noopener">Archon</a>. I use Arch <Abbr short="btw" long="by the way" />...
+          I maintain personal <Abbr short="FOSS" long="free and open source software" /> projects. I use Arch <Abbr short="btw" long="by the way" />...
         </p>
       </div>
       <div className="about-stage-wrap">
