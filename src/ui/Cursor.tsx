@@ -1,36 +1,24 @@
 import { useEffect } from "react";
 import { flavours, type FlavourName } from "@/boxes/themes";
 
-/** o is a box, # is a dark gap. The outline and the light are worked out below. */
-const ARROW = ["o", "oo", "ooo", "oooo", "ooooo", "oooooo", "ooooooo", "oooooooo", "ooooooooo", "oooooo", "oo.ooo", "o...oo", "....ooo", ".....oo"];
-const MARK = [".ooo.", "oo.oo", "...oo", "..oo.", "..oo.", ".....", "..oo."];
-const art: Record<string, { map: string[]; at: [number, number]; fallback: string }> = {
-  arrow: { at: [0, 0], fallback: "default", map: ARROW },
-  help: { at: [0, 0], fallback: "help", map: ARROW.map((row, y) => row.padEnd(9, ".") + (MARK[y] ?? "")) },
-  hand: { at: [4, 0], fallback: "pointer", map: [
-    "....oo", "....oo", "....oo", "....oo", "....oo#oo", "....oo#oo#oo", "oo..oo#oo#oo#o", "ooo.oo#oo#oo#o", ".ooooooooooooo", "..oooooooooooo", "..oooooooooooo", "...oooooooooo", "....oooooooo", "....oooooooo"] },
-  grab: { at: [7, 7], fallback: "grab", map: [
-    "......oo", "...oo#oo#oo", "...oo#oo#oo", "...oo#oo#oo#oo", "...oo#oo#oo#oo", "...oo#oo#oo#oo", "oo.oo#oo#oo#oo", "oooooooooooooo", ".ooooooooooooo", "..oooooooooooo", "..oooooooooooo", "...oooooooooo", "....oooooooo", "....oooooooo"] },
-  fist: { at: [7, 7], fallback: "grabbing", map: [
-    "", "", "", "", "....oo#oo#oo", "...oo#oo#oo#oo", ".ooooo#oo#oo#o", "oooooooooooooo", "oooooooooooooo", ".ooooooooooooo", "..oooooooooooo", "...oooooooooo", "....oooooooo", "....oooooooo"] },
-  beam: { at: [3, 6], fallback: "text", map: ["ooo.ooo", "...o", "...o", "...o", "...o", "...o", "...o", "...o", "...o", "...o", "...o", "...o", "ooo.ooo"] },
+/** Browsers stop drawing larger cursors near the window edge. */
+const SIZE = 32;
+/** Dot radius, and an optional ring around it. */
+const looks: Record<string, { dot: number; ring?: number; fallback: string }> = {
+  dot: { dot: 5, fallback: "default" },
+  ring: { dot: 3, ring: 11, fallback: "pointer" },
+  press: { dot: 3.5, fallback: "grabbing" },
 };
 
-/** 16 cells of 2px: browsers stop drawing larger cursors near the window edge. */
-const GRID = 16;
-
-function draw(map: string[], fill: string, edge: string, scale: number, shine: number) {
-  const c = document.createElement("canvas"), g = c.getContext("2d")!, u = 2 * scale;
-  c.width = c.height = GRID * u;
-  const at = (x: number, y: number) => map[y - 1]?.[x - 1] ?? ".";
-  for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) {
-    const cell = (colour: string) => { g.fillStyle = colour; g.fillRect(x * u, y * u, u, u); };
-    if (at(x, y) === "o") {
-      cell(fill);
-      if (at(x - 1, y) === "." || at(x, y - 1) === ".") cell(`rgba(255,255,255,${shine})`);
-      else if (at(x + 1, y) === "." || at(x, y + 1) === ".") cell(`rgba(0,0,0,${shine / 2})`);
-    } else if ([-1, 0, 1].some((j) => [-1, 0, 1].some((i) => at(x + i, y + j) === "o"))) cell(edge);
-  }
+function draw({ dot, ring }: { dot: number; ring?: number }, fill: string, edge: string, scale: number) {
+  const c = document.createElement("canvas"), g = c.getContext("2d")!, mid = SIZE / 2;
+  c.width = c.height = SIZE * scale;
+  g.scale(scale, scale);
+  const circle = (r: number) => { g.beginPath(); g.arc(mid, mid, r, 0, Math.PI * 2); };
+  // A thin edge in the opposite tone keeps it visible on top of anything.
+  if (ring) { circle(ring); g.strokeStyle = edge; g.lineWidth = 4; g.stroke(); g.strokeStyle = fill; g.lineWidth = 2; g.stroke(); }
+  circle(dot + 1.25); g.fillStyle = edge; g.fill();
+  circle(dot); g.fillStyle = fill; g.fill();
   return `url(${c.toDataURL()})`;
 }
 
@@ -41,11 +29,9 @@ export default function Cursor() {
     const paint = () => {
       const { flavour, tone } = root.dataset, f = flavours[(tone === "night" ? "mocha" : flavour) as FlavourName] ?? flavours.mocha;
       const ink = f.dark ? f.crust : "#ffffff", [fill, edge] = tone === "accent" ? [ink, f.mauve] : [f.mauve, ink];
-      for (const [name, { map, at, fallback }] of Object.entries(art)) {
-        // The text beam is too thin to shade.
-        const shine = name === "beam" ? 0 : tone === "accent" ? 0.2 : 0.42;
-        const one = draw(map, fill, edge, 1, shine), image = sharp ? `image-set(${one} 1x, ${draw(map, fill, edge, 2, shine)} 2x)` : one;
-        root.style.setProperty(`--cursor-${name}`, `${image} ${at[0] * 2 + 2} ${at[1] * 2 + 2}, ${fallback}`);
+      for (const [name, look] of Object.entries(looks)) {
+        const one = draw(look, fill, edge, 1), image = sharp ? `image-set(${one} 1x, ${draw(look, fill, edge, 2)} 2x)` : one;
+        root.style.setProperty(`--cursor-${name}`, `${image} ${SIZE / 2} ${SIZE / 2}, ${look.fallback}`);
       }
     };
     paint();
