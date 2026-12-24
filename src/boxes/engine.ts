@@ -475,7 +475,14 @@ export class BoxEngine {
       this.mesh.scale.setScalar(S);
       this.mesh.quaternion.setFromEuler(this.eul.set(this.rx, this.ry, 0));
       this.mesh.updateMatrixWorld();
-      if (f.tick && (!this.calm || this.since < 0.1)) f.tick(this.time, dt, { x: m.on ? (m.sx / PX - this.W / PX / 2 - X) * 0.22 : 0, y: m.on ? -(m.sy / PX - this.H / PX / 2 + Yy) * 0.22 : 0 });
+      if (f.tick && (!this.calm || this.since < 0.1)) {
+        this.m4.copy(this.mesh.matrixWorld).invert();
+        const o = this.o.set(0, 0, this.dist).applyMatrix4(this.m4), d = this.d.set((m.sx - this.W / 2) / PX, (this.H / 2 - m.sy) / PX, 0).applyMatrix4(this.m4).sub(o);
+        f.tick(this.time, dt, {
+          x: m.on ? (m.sx / PX - this.W / PX / 2 - X) * 0.22 : 0, y: m.on ? -(m.sy / PX - this.H / PX / 2 + Yy) * 0.22 : 0,
+          on: m.on, o: [o.x, o.y, o.z], d: [d.x, d.y, d.z],
+        });
+      }
       this.simulate(dt, S);
       this.colours(1 - Math.exp(-dt * 7));
       const o = this.mesh.material as MeshPhysicalMaterial, mt = f.matte ?? 0;
@@ -525,7 +532,7 @@ export class BoxEngine {
     const hx = (m.sx - this.W / 2) / PX, hy = (this.H / 2 - m.sy) / PX;
     this.o.set(0, 0, this.dist).applyMatrix4(this.m4); this.d.set(hx, hy, 0).applyMatrix4(this.m4).sub(this.o).normalize();
     const ox = this.o.x, oy = this.o.y, oz = this.o.z, dx = this.d.x, dy = this.d.y, dz = this.d.z;
-    const reach = Math.min(0.34, 0.95 / S), push = (this.calm ? 0 : m.power) * (f.photo ? 0.07 : 0.1) * (f.tele ? 0.5 : 1);
+    const reach = Math.min(0.34, 0.95 / S), push = (this.calm ? 0 : m.power) * (f.shy ?? 1) * (f.photo ? 0.07 : 0.1) * (f.tele ? 0.5 : 1);
     const flat = !!f.photo;
 
     // Rings travelling through a photo wall after a click.
