@@ -67,6 +67,7 @@ export const jobs = [
 export const certificates = [
   { title: "AI Coding with OpenCode", by: "Boot.dev", src: "/certs/cert6-900.webp" },
   { title: "Learn Git", by: "Boot.dev", src: "/certs/cert7-900.webp" },
+  { title: "Learn Git 2", by: "Boot.dev", src: "/certs/cert8-900.webp" },
   { title: "Learn Linux", by: "Boot.dev", src: "/certs/cert5-1440.webp" },
   { title: "Complete Web Development", by: "Programming Hero", src: "/certs/cert1-1440.webp" },
   { title: "AI & Coding Star", by: "Codingal", src: "/certs/cert2-1440.webp" },
