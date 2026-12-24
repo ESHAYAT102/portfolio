@@ -172,8 +172,10 @@ button { cursor: pointer; }
 .experience { padding: 14svh var(--edge) 10svh; }
 .jobs { position: relative; margin-top: 40px; }
 .jobs-stage { position: absolute; inset: 0; }
-.jobs li { height: clamp(150px, 22svh, 210px); padding-left: calc(var(--from) * 100%); }
-.jobs p { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: clamp(20px, 5svh, 52px); font-size: 17px; color: var(--dim); pointer-events: none; }
+.jobs li { display: flex; height: clamp(150px, 22svh, 210px); }
+/* Lines the label up with its bar, sliding left when a late start leaves too little room. */
+.jobs li::before { content: ""; flex: 0 1 calc(var(--from) * 100%); }
+.jobs p { position: relative; flex: 1 0 22em; align-self: flex-start; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: clamp(20px, 5svh, 52px); font-size: 17px; color: var(--dim); pointer-events: none; }
 .jobs strong { color: var(--fg); font-weight: 500; font-size: clamp(24px, 2.6vw, 40px); letter-spacing: -.03em; line-height: 1.1; }
 .years { display: flex; margin-top: 8px; border-top: 1px solid var(--rule); color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums; }
 .years span { flex: 1; padding-top: 10px; }
@@ -249,8 +251,9 @@ button { cursor: pointer; }
   .stack-wall button { --size: min(64px, (100vw - 2 * var(--edge) - 84px) / 7); height: max(44px, var(--size)); border-radius: 10px; }
   .stack-wall svg { width: 58%; height: auto; }
   .contact-mail { font-size: 8.4vw; }
-  .jobs li { padding-left: 0; height: 132px; }
-  .jobs p { padding-top: 20px; gap: 2px 12px; font-size: 15px; }
+  .jobs li { height: 132px; }
+  .jobs li::before { content: none; }
+  .jobs p { flex: 1; padding-top: 20px; gap: 2px 12px; font-size: 15px; }
   .certs { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .certs-stage { grid-area: auto; height: 40svh; order: 1; }
   .certs-list { order: 2; }
