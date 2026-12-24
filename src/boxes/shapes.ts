@@ -15,7 +15,7 @@ export type Formation = {
   col: Uint8Array;
   shade: Float32Array;
   glow: Float32Array;
-  /** Set to 1 for a point that should jump instead of spring this frame. */
+  /** 1: jumps straight to its target. 2: locks on once assembled, for parts that spin fast. */
   tele?: Uint8Array;
   /** Size used to fit the shape into its stage. */
   w: number;
@@ -396,89 +396,291 @@ function saturn(budget: number): Formation {
   return f;
 }
 
-function f1(budget: number): Formation {
-  const wheels: [number, number, number, number][] = [[1.72, 0.4, 0.84, 0.17], [1.72, 0.4, -0.84, 0.17], [-1.72, 0.42, 0.82, 0.23], [-1.72, 0.42, -0.82, 0.23]];
-  const Y = 0.55;
-  const parts = (x: number, y0: number, z: number, cell: number) => {
-    const y = y0 + Y, az = Math.abs(z), t = cell * 0.62;
-    const thin = (v: number) => Math.max(v, t);
-    let d = 9, c: number = C.mauve;
-    const add = (e: number, col: number) => { if (e < d) { d = e; c = col; } };
-    // floor, body, nose
-    add(box(x + 0.25, y - 0.12, z, 1.55, thin(0.03), mix(0.72, 0.5, clamp((x + 0.2) / 1.4))), C.dark);
-    const n = clamp((x - 0.55) / 2.0);
-    if (x > 0.2) add(box(x - 1.55, y - mix(0.44, 0.2, n), z, 1.05, mix(0.2, 0.06, n), mix(0.27, 0.09, n), 0.04), n > 0.82 ? C.peach : C.mauve);
-    add(box(x + 0.35, y - 0.42, z, 1.0, 0.24, 0.3, 0.08), C.mauve);
-    // engine cover, airbox and fin
-    const b = clamp((-x - 0.15) / 2.0);
-    if (x < 0) add(box(x + 1.15, y - mix(0.62, 0.42, b), z, 1.05, mix(0.36, 0.1, b), mix(0.15, 0.07, b), 0.05), C.mauve);
-    if (x < -0.5) add(box(x + 1.3, y - 0.7, z, 0.75, mix(0.22, 0.02, clamp((-x - 0.6) / 1.3)), thin(0.015)), C.peach);
-    // sidepods
-    const p = clamp((-x - 0.1) / 1.5);
-    add(box(x + 0.62, y - mix(0.42, 0.26, p), az - mix(0.48, 0.3, p), 0.78, mix(0.19, 0.1, p), mix(0.21, 0.1, p), 0.07), Math.abs(y - mix(0.5, 0.3, p)) < 0.05 ? C.peach : C.mauve);
-    // front wing
-    add(box(x - 2.52, y - 0.12, z, 0.17, thin(0.02), 0.98), C.metal);
-    add(box(x - 2.36, y - 0.2 - az * 0.05, z, 0.1, thin(0.018), 0.98), C.peach);
-    add(box(x - 2.45, y - 0.2, az - 0.98, 0.26, 0.13, thin(0.02)), C.mauve);
-    // rear wing
-    add(box(x + 2.42, y - 1.0, z, 0.17, thin(0.03), 0.54), C.metal);
-    add(box(x + 2.56, y - 1.1, z, 0.07, thin(0.03), 0.54), C.peach);
-    add(box(x + 2.44, y - 0.78, az - 0.55, 0.27, 0.36, thin(0.02)), C.mauve);
-    add(box(x + 2.3, y - 0.65, z, 0.06, 0.34, thin(0.025)), C.dark);
-    // halo and driver
-    const h = Math.hypot(Math.hypot((x + 0.02) / 1.5, z) - 0.24, y - 0.79) - thin(0.035);
-    if (x > -0.25) add(h, C.dark);
-    add(rod(x, y, z, [0.34, 0.79, 0], [0.56, 0.55, 0], thin(0.035)), C.dark);
-    add(Math.hypot(x + 0.02, y - 0.74, z) - 0.14, C.yellow);
-    // suspension
-    for (const sx of [1.72, -1.72]) {
-      const s = Math.sign(sx);
-      add(rod(x, y, az, [sx, 0.44, 0.78], [sx - s * 0.32, 0.46, 0.12], thin(0.018)), C.dark);
-      add(rod(x, y, az, [sx, 0.26, 0.78], [sx + s * 0.12, 0.26, 0.1], thin(0.018)), C.dark);
-    }
-    for (const [wx, wy, wz, ww] of wheels) add(tube(x - wx, y - wy, z - wz, wy, ww), 99);
-    return [d, c];
+type V3 = [number, number, number];
+type Piece = { p: V3; s: V3; q: [number, number, number, number]; c: number; k: number; g: number; w: number };
+
+/** Quaternion for a box whose local axes point along x, y and z (orthonormal). */
+function basis(x: V3, y: V3, z: V3): Piece["q"] {
+  const t = x[0] + y[1] + z[2];
+  let q: Piece["q"];
+  if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(y[2] - z[1]) / s, (z[0] - x[2]) / s, (x[1] - y[0]) / s, s / 4]; }
+  else if (x[0] > y[1] && x[0] > z[2]) { const s = Math.sqrt(1 + x[0] - y[1] - z[2]) * 2; q = [s / 4, (y[0] + x[1]) / s, (z[0] + x[2]) / s, (y[2] - z[1]) / s]; }
+  else if (y[1] > z[2]) { const s = Math.sqrt(1 + y[1] - x[0] - z[2]) * 2; q = [(y[0] + x[1]) / s, s / 4, (z[1] + y[2]) / s, (z[0] - x[2]) / s]; }
+  else { const s = Math.sqrt(1 + z[2] - x[0] - y[1]) * 2; q = [(z[0] + x[2]) / s, (z[1] + y[2]) / s, s / 4, (x[1] - y[0]) / s]; }
+  return q;
+}
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unitOf = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+/** Smoothly read a table of [x, ...values] rows sorted by x. */
+const along = (rows: number[][], x: number) => {
+  let i = 1;
+  while (i < rows.length - 1 && x > rows[i][0]) i++;
+  const a = rows[i - 1], b = rows[i], t = clamp((x - a[0]) / (b[0] - a[0])), s = mix(t, t * t * (3 - 2 * t), 0.5);
+  return a.slice(1).map((v, k) => mix(v, b[k + 1], s));
+};
+
+const F1_WHEELS: [x: number, r: number, z: number, half: number][] = [[1.72, 0.39, 0.8, 0.15], [1.72, 0.39, -0.8, 0.15], [-1.72, 0.4, 0.78, 0.19], [-1.72, 0.4, -0.78, 0.19]];
+
+/** The car in metres-ish: +x is forward, y = 0 is the road. `t` is the tile size. */
+function f1Parts(t: number): Piece[] {
+  const out: Piece[] = [];
+  const add = (p: V3, s: V3, c: number, q: Piece["q"] = [0, 0, 0, 1], k = 1, g = 0, w = -1) => { out.push({ p, s, q, c, k, g, w }); };
+  const pitch = (a: number): Piece["q"] => [0, 0, Math.sin(a / 2), Math.cos(a / 2)];
+  /** One slim box from a to b. */
+  const beam = (a: V3, b: V3, high: number, wide: number, c: number, k = 1) => {
+    const d: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], x = unitOf(d), z = unitOf(cross(x, Math.abs(x[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+    add([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [Math.hypot(...d) + 0.01, high, wide], c, basis(x, cross(z, x), z), k);
   };
-  const streaks = Math.min(220, Math.floor(budget * 0.04));
-  const f = voxelize({
-    size: [5.5, 1.3, 2.1], sdf: (x, y, z, c) => parts(x, y, z, c)[0],
-    paint: (x, y, z, cell) => {
-      let c = parts(x, y, z, cell)[1];
-      if (c === 99) {
-        const w = wheels.find(([wx, , wz]) => Math.abs(x - wx) < 0.5 && Math.sign(z) === Math.sign(wz))!;
-        const dx = x - w[0], dy = y + Y - w[1], r = Math.hypot(dx, dy);
-        c = r < 0.21 ? (Math.floor((Math.atan2(dy, dx) / Math.PI) * 2.5 + 5) % 2 ? C.metal : C.mid) : r > 0.27 && r < 0.34 && Math.abs(z) > Math.abs(w[2]) + w[3] - cell * 1.3 ? C.red : C.dark;
-        return [c, c === C.dark ? 1.15 : 1];
+  const both = (fn: (s: 1 | -1) => void) => { fn(1); fn(-1); };
+
+  // ── Bodywork: rounded cross-sections, tiled along the surface ────────────
+  type Section = [cy: number, half: number, high: number];
+  const loft = (rows: number[][], cz: (x: number) => number, power: number, paint: (x: number, y: number, z: number, n: V3) => Paint | null) => {
+    const from = rows[0][0], to = rows[rows.length - 1][0], nx = Math.round((to - from) / t), step = (to - from) / nx;
+    const at = (x: number, a: number): V3 => {
+      const [cy, half, high] = along(rows, x) as Section, c = Math.cos(a), s = Math.sin(a), e = 2 / power;
+      return [x, cy + Math.sign(s) * Math.abs(s) ** e * high, cz(x) + Math.sign(c) * Math.abs(c) ** e * half];
+    };
+    for (let i = 0; i < nx; i++) {
+      const x = from + (i + 0.5) * step, fine = 160, len = [0];
+      let last = at(x, 0);
+      for (let j = 1; j <= fine; j++) { const q = at(x, (j / fine) * Math.PI * 2); len.push(len[j - 1] + Math.hypot(q[1] - last[1], q[2] - last[2])); last = q; }
+      const total = len[fine], m = Math.max(6, Math.round(total / t));
+      let j = 0;
+      for (let b = 0; b < m; b++) {
+        const goal = ((b + 0.5) / m) * total;
+        while (len[j + 1] < goal) j++;
+        const a = ((j + (goal - len[j]) / (len[j + 1] - len[j] || 1)) / fine) * Math.PI * 2;
+        const p = at(x, a), p0 = at(x, a - 0.04), p1 = at(x, a + 0.04), e0 = at(Math.max(from, x - step), a), e1 = at(Math.min(to, x + step), a);
+        const round = unitOf([0, p1[1] - p0[1], p1[2] - p0[2]]), ahead = unitOf([e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]]);
+        let n = unitOf(cross(round, ahead));
+        if (n[1] * (p[1] - along(rows, x)[0]) + n[2] * (p[2] - cz(x)) < 0) n = [-n[0], -n[1], -n[2]];
+        const y = unitOf(cross(n, ahead)), look = paint(p[0], p[1], p[2], n);
+        if (look) add([p[0] - n[0] * t * 0.3, p[1] - n[1] * t * 0.3, p[2] - n[2] * t * 0.3], [step * 1.0, (total / m) * 1.0, t * 0.6], look[0], basis(cross(y, n), y, n), look[1] ?? 1, look[2] ?? 0);
       }
-      return [c];
-    },
-  }, budget, [0.36, -0.72], streaks);
-  f.w = 1.98; f.h = 1.2; f.sway = 0.25;
-  const u = 2 / 5.5, home = f.pos.slice(), body = f.n - streaks;
-  const spin: [number, number, number][] = [];
-  for (let i = 0; i < body; i++) {
-    const x = home[i * 3], y = home[i * 3 + 1], z = home[i * 3 + 2];
-    for (const [wx, wy, wz, ww] of wheels)
-      if (Math.hypot(x - wx * u, y - (wy - Y) * u) < (wy + 0.015) * u && Math.abs(z - wz * u) < (ww + 0.03) * u) { spin.push([i, wx * u, (wy - Y) * u]); break; }
+    }
+  };
+  const TUB = [[-0.35, 0.43, 0.33, 0.2], [0.3, 0.46, 0.31, 0.2], [0.75, 0.47, 0.25, 0.185], [1.2, 0.42, 0.195, 0.15], [1.8, 0.33, 0.145, 0.1], [2.3, 0.245, 0.11, 0.062], [2.64, 0.2, 0.075, 0.036]];
+  const COVER = [[-2.32, 0.37, 0.05, 0.07], [-1.9, 0.42, 0.095, 0.13], [-1.4, 0.5, 0.15, 0.2], [-0.8, 0.59, 0.19, 0.25], [-0.32, 0.65, 0.17, 0.26], [-0.12, 0.7, 0.125, 0.19]];
+  const POD = [[-1.8, 0.22, 0.07, 0.07], [-1.2, 0.29, 0.15, 0.12], [-0.6, 0.39, 0.2, 0.155], [0, 0.43, 0.215, 0.165], [0.42, 0.44, 0.185, 0.14]];
+  const podZ = [[-1.8, 0.2], [-1.2, 0.35], [-0.6, 0.47], [0, 0.51], [0.42, 0.5]];
+  const inside = (rows: number[][], cz: number, x: number, y: number, z: number, grow = 0) => {
+    if (x < rows[0][0] || x > rows[rows.length - 1][0]) return false;
+    const [cy, a, b] = along(rows, x);
+    return Math.abs((z - cz) / (a + grow)) ** 2.6 + Math.abs((y - cy) / (b + grow)) ** 2.6 < 1;
+  };
+  const cockpit = (x: number, z: number) => ((x - 0.24) / 0.36) ** 2 + (z / 0.19) ** 2;
+  loft(TUB, () => 0, 3.2, (x, y, z, n) => {
+    if (inside(COVER, 0, x, y, z, -t * 0.5) || inside(POD, along(podZ, x)[0] * Math.sign(z), x, y, z, -t * 0.5)) return null;
+    if (n[1] > 0.5 && cockpit(x, z) < 0.86) return null;
+    if (n[1] > 0.4 && cockpit(x, z) < 1.35) return [C.dark, 0.8];
+    if (n[1] < -0.45) return [C.dark];
+    if (x > 2.42) return [C.white];
+    if (x > 2.3) return [C.peach];
+    // A stripe that starts on the nose and opens out towards the cockpit.
+    if (n[1] > 0.55 && Math.abs(Math.abs(z) - mix(0.115, 0.03, clamp((x - 0.7) / 1.6))) < t * 0.52) return [C.peach];
+    return [C.mauve];
+  });
+  loft(COVER, () => 0, 2.3, (x, y, z, n) => {
+    if (inside(TUB, 0, x, y, z, -t * 0.5)) return null;
+    if (x > -0.12 - t * 1.2) return [C.peach];
+    if (x < -1.95) return [C.dark];
+    if (n[1] < -0.3) return [C.dark];
+    const sweep = x + (y - 0.6) * 0.9;
+    if (sweep < -1.42 && sweep > -1.42 - t * 2) return [C.peach];
+    return sweep < -1.42 ? [C.dark, 1.2] : [C.mauve];
+  });
+  both((s) => loft(POD, (x) => s * along(podZ, x)[0], 3, (x, y, z, n) => {
+    if (inside(TUB, 0, x, y, z, -t * 0.4) || inside(COVER, 0, x, y, z, -t * 0.4)) return null;
+    if (n[1] < -0.35) return [C.dark];
+    if (x > 0.42 - t * 1.1) return [C.dark, 1.2];
+    // Cooling louvres cut into the top.
+    if (n[1] > 0.75 && x < -0.3 && x > -0.95 && Math.abs(z * s - along(podZ, x)[0]) < 0.085) return Math.floor((x + 3) / (t * 1.02)) % 2 ? [C.dark, 0.5] : [C.mauve, 0.85];
+    if (Math.abs(n[1]) < 0.55 && Math.abs(y - along(POD, x)[0] + 0.055) < t * 0.6 && z * s > 0.2) return [C.peach];
+    return [C.mauve];
+  }));
+  // Intakes: a black mouth set just inside each opening.
+  const mouth = (x: number, cy: number, cz: number, a: number, b: number) => {
+    const ny = Math.round((b * 2) / t), nz = Math.round((a * 2) / t);
+    for (let i = 0; i < ny; i++) for (let j = 0; j < nz; j++) {
+      const y = ((i + 0.5) / ny) * 2 - 1, z = ((j + 0.5) / nz) * 2 - 1;
+      if (Math.abs(y) ** 2.6 + Math.abs(z) ** 2.6 < 1) add([x, cy + y * b, cz + z * a], [0.02, (b * 2) / ny, (a * 2) / nz], C.dark, undefined, 0.25);
+    }
+  };
+  mouth(-0.15, 0.73, 0, 0.1, 0.14);
+  both((s) => mouth(0.4, 0.44, s * 0.5, 0.17, 0.125));
+  // Shark fin
+  const fins = Math.round(1.25 / t);
+  for (let i = 0; i < fins; i++) {
+    const x = -0.72 - ((i + 0.5) / fins) * 1.25, [cy, , b] = along(COVER, x), low = cy + b - 0.02, top = mix(0.875, 0.8, i / fins) - Math.max(0, i / fins - 0.86) * 1.1, rows = Math.max(1, Math.round((top - low) / t));
+    for (let j = 0; j < rows; j++) add([x, low + ((j + 0.5) / rows) * (top - low), 0], [1.25 / fins, (top - low) / rows, 0.02], j === rows - 1 ? C.peach : C.mauve);
   }
+
+  // ── Floor, edges and diffuser ────────────────────────────────────────────
+  const FLOOR = [[-1.86, 0.46], [-1.36, 0.5], [-1.14, 0.74], [0.2, 0.76], [0.6, 0.6], [1.02, 0.3]], ft = t * 1.5, fx = Math.round(2.88 / ft);
+  for (let i = 0; i < fx; i++) {
+    const x = -1.86 + ((i + 0.5) / fx) * 2.88, w = along(FLOOR, x)[0], nz = Math.round((w * 2) / ft);
+    for (let j = 0; j < nz; j++) {
+      const z = ((j + 0.5) / nz) * 2 * w - w, edge = j === 0 || j === nz - 1;
+      add([x, 0.1 + (edge ? 0.018 : 0), z], [2.88 / fx, 0.022, (w * 2) / nz], edge && x > -1.15 && x < 0.3 ? C.peach : C.dark, undefined, edge ? 1 : 1.15);
+    }
+  }
+  const dn = Math.max(3, Math.round(0.52 / ft)), dz = Math.round(0.92 / ft);
+  for (let i = 0; i < dn; i++) for (let j = 0; j < dz; j++) add([-1.88 - ((i + 0.5) / dn) * 0.5, 0.11 + ((i + 0.5) / dn) ** 1.5 * 0.17, ((j + 0.5) / dz - 0.5) * 0.92], [0.56 / dn, 0.02, 0.92 / dz], C.dark, pitch(-0.2 - (i / dn) * 0.3));
+  for (const z of [-0.45, -0.27, -0.09, 0.09, 0.27, 0.45]) beam([-1.9, 0.09, z], [-2.42, 0.17, z], 0.12, 0.015, C.mid);
+  // Fences under the front of each sidepod
+  both((s) => { for (let i = 0; i < 4; i++) beam([0.98 - i * 0.05, 0.15, s * (0.3 + i * 0.08)], [0.52, 0.17, s * (0.36 + i * 0.1)], 0.1, 0.014, C.mid); });
+
+  // ── Front wing: four swept elements with a gap for the nose ──────────────
+  const span = Math.round(1.9 / (t * 1.25)), hue = [C.metal, C.mauve, C.metal, C.peach];
+  for (let e = 0; e < 4; e++) for (let j = 0; j < span; j++) {
+    const z = ((j + 0.5) / span) * 1.9 - 0.95, az = Math.abs(z);
+    if (e > 1 && az < 0.13) continue;
+    const a = -(0.08 + e * 0.17) * mix(0.75, 1.1, clamp(az)), x = 2.66 - e * 0.115 - az * 0.17, y = 0.1 + e * 0.045 + 0.028 * Math.sin(az * 3.1) + e * 0.012 * az;
+    for (let h = 0; h < 2; h++) add([x - h * 0.058 * Math.cos(a), y - h * 0.058 * Math.sin(a), z], [0.062, 0.018, 1.9 / span], hue[e], pitch(a));
+  }
+  both((s) => {
+    const n = Math.round(0.46 / t), m = Math.max(3, Math.round(0.22 / t));
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const u = (i + 0.5) / n, v = (j + 0.5) / m;
+      if (v > 0.45 + u * 0.62) continue;
+      add([2.56 - u * 0.46, 0.05 + v * 0.22, s * (0.955 + v * 0.02 + u * 0.015)], [0.46 / n, 0.22 / m, 0.018], j === 0 ? C.dark : u > 0.8 ? C.peach : C.mauve);
+    }
+    beam([2.52, 0.18, s * 0.05], [2.56, 0.1, s * 0.055], 0.05, 0.016, C.mauve);
+  });
+
+  // ── Rear wing ────────────────────────────────────────────────────────────
+  const rs = Math.round(1.08 / (t * 1.2));
+  for (let j = 0; j < rs; j++) {
+    const z = ((j + 0.5) / rs) * 1.08 - 0.54, dip = 0.05 * (1 - (z / 0.54) ** 2);
+    for (let h = 0; h < 5; h++) { const u = h / 4, a = -0.08 - u * 0.35; add([-2.25 - u * 0.25, 0.9 - dip + u * u * 0.075, z], [0.068, 0.022, 1.08 / rs], C.metal, pitch(a)); }
+    for (let h = 0; h < 3; h++) add([-2.545 - h * 0.042, 1.0 + h * 0.047, z], [0.066, 0.018, 1.08 / rs], C.peach, pitch(-0.84));
+    for (let h = 0; h < 2; h++) if (Math.abs(z) < 0.46) add([-2.3 - h * 0.12, 0.5 + h * 0.055, z], [0.11, 0.018, 1.08 / rs], C.dark, pitch(-0.35), 1.2);
+  }
+  const E_S_H = ["1111011110100001", "1000010000100001", "1110011110111111", "1000000010100001", "1111011110100001"];
+  both((s) => {
+    const n = Math.round(0.56 / t), m = Math.round(0.66 / t);
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const u = (i + 0.5) / n, v = (j + 0.5) / m;
+      if ((u < 0.42 && v < 0.42 - u) || (u < 0.2 && v > 1.12 - (0.2 - u) * 1.3)) continue;
+      add([-2.17 - u * 0.56, 0.46 + v * 0.66, s * 0.552], [0.56 / n, 0.66 / m, 0.018], v > 0.93 ? C.peach : C.mauve);
+    }
+    // The name on the endplates, readable from either side.
+    const px = 0.027;
+    E_S_H.forEach((row, y) => [...row].forEach((on, x) => { if (on === "1") add([-2.475 + s * (x - 7.5) * px, 0.95 - y * px, s * 0.566], [px * 0.96, px * 0.96, 0.012], C.white, undefined, 1, 0.15); }));
+    beam([-2.12, 0.5, s * 0.1], [-2.2, 0.86, s * 0.1], 0.07, 0.018, C.dark, 1.2);
+    beam([-2.2, 0.98, s * 0.1], [-2.2, 0.84, s * 0.1], 0.05, 0.018, C.dark, 1.2);
+  });
+  beam([-2.28, 0.95, 0], [-2.56, 1.04, 0], 0.035, 0.045, C.dark);
+  for (let i = 0; i < 6; i++) for (let j = -1; j <= 1; j++) add([-2.46, 0.24 + i * 0.03, j * 0.032], [0.025, 0.027, 0.029], C.red, undefined, 1, 1.4);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; add([-2.36, 0.41 + Math.sin(a) * 0.055, Math.cos(a) * 0.055], [0.12, 0.031, 0.014], C.metal, [Math.sin((Math.PI / 2 - a) / 2), 0, 0, Math.cos((Math.PI / 2 - a) / 2)]); }
+
+  // ── Cockpit: halo, driver, wheel, mirrors, cameras ───────────────────────
+  add([0.2, 0.5, 0], [0.62, 0.03, 0.34], C.dark, undefined, 0.3);
+  const hoop = (a: number): V3 => [-0.17 + 0.66 * Math.cos(a) ** 0.8, 0.775 + 0.075 * Math.cos(a), 0.255 * Math.sin(a) * (1 - 0.12 * Math.cos(a))], hn = 26;
+  for (let i = 0; i < hn; i++) { const a = -Math.PI / 2 + 0.001 + (i / hn) * (Math.PI - 0.002), b = -Math.PI / 2 + 0.001 + ((i + 1) / hn) * (Math.PI - 0.002); beam(hoop(a), hoop(b), 0.042, 0.05, C.dark, 1.35); }
+  beam([0.49, 0.85, 0], [0.7, 0.63, 0], 0.04, 0.03, C.dark, 1.35);
+  both((s) => beam([-0.17, 0.775, s * 0.255], [-0.28, 0.64, s * 0.25], 0.045, 0.05, C.dark, 1.35));
+  const hs = t * 0.7, bands = Math.round((Math.PI * 0.136) / hs);
+  for (let i = 0; i < bands; i++) {
+    const up = ((i + 0.5) / bands - 0.5) * Math.PI, y = Math.sin(up), r = Math.cos(up), m = Math.max(4, Math.round((Math.PI * 2 * 0.136 * r) / hs));
+    for (let j = 0; j < m; j++) {
+      const a = (j / m) * Math.PI * 2, n: V3 = [Math.cos(a) * r, y, Math.sin(a) * r], side: V3 = [Math.sin(a), 0, -Math.cos(a)];
+      const visor = n[0] > 0.3 && y > -0.3 && y < 0.36;
+      add([0.1 + n[0] * 0.136, 0.735 + n[1] * 0.136, n[2] * 0.13], [(Math.PI * 2 * 0.14 * r) / m, (Math.PI * 0.14) / bands, hs * 0.6], visor ? C.dark : Math.abs(n[2]) < 0.2 ? C.peach : C.yellow, basis(side, cross(n, side), n), visor ? 0.5 : 1);
+    }
+  }
+  both((s) => add([0.06, 0.6, s * 0.1], [0.18, 0.09, 0.13], C.mauve, undefined, 0.8));
+  beam([0.43, 0.6, -0.08], [0.43, 0.6, 0.08], 0.07, 0.02, C.dark, 1.3);
+  both((s) => {
+    beam([0.62, 0.6, s * 0.22], [0.66, 0.69, s * 0.43], 0.014, 0.03, C.dark, 1.3);
+    add([0.67, 0.705, s * 0.46], [0.06, 0.07, 0.15], C.mauve); add([0.636, 0.705, s * 0.46], [0.012, 0.055, 0.13], C.white, undefined, 1, 0.1);
+  });
+  beam([-0.24, 0.96, -0.06], [-0.24, 0.96, 0.06], 0.035, 0.07, C.yellow); add([-0.24, 0.925, 0], [0.05, 0.05, 0.02], C.dark);
+  beam([1.55, 0.48, 0], [1.55, 0.58, 0], 0.012, 0.012, C.dark); beam([1.55, 0.58, 0], [1.66, 0.58, 0], 0.012, 0.012, C.metal);
+
+  // ── Suspension: every arm is its own box ─────────────────────────────────
+  both((s) => {
+    const arm = (a: V3, b: V3, wide = 0.036) => beam([a[0], a[1], a[2] * s], [b[0], b[1], b[2] * s], 0.016, wide, C.dark, 1.5);
+    arm([1.72, 0.5, 0.67], [2.0, 0.4, 0.1]); arm([1.72, 0.5, 0.67], [1.42, 0.5, 0.15]);
+    arm([1.72, 0.27, 0.67], [2.0, 0.27, 0.1]); arm([1.72, 0.27, 0.67], [1.4, 0.31, 0.15]);
+    arm([1.72, 0.31, 0.63], [1.5, 0.5, 0.15], 0.026); arm([1.86, 0.4, 0.67], [1.92, 0.35, 0.12], 0.022);
+    arm([-1.72, 0.52, 0.6], [-1.42, 0.52, 0.12]); arm([-1.72, 0.52, 0.6], [-2.02, 0.46, 0.06]);
+    arm([-1.72, 0.28, 0.6], [-1.4, 0.3, 0.16]); arm([-1.72, 0.28, 0.6], [-2.05, 0.32, 0.06]);
+    arm([-1.72, 0.4, 0.62], [-1.75, 0.4, 0.06], 0.045); arm([-1.72, 0.31, 0.58], [-1.55, 0.52, 0.12], 0.026);
+  });
+
+  // ── Wheels, laid out around their own axle so they can turn cleanly ──────
+  F1_WHEELS.forEach(([wx, R, wz, half], w) => {
+    const s = Math.sign(wz), spin = (a: number, r: number, z: number, size: V3, c: number, k = 1, g = 0) =>
+      add([wx + Math.cos(a) * r, R + Math.sin(a) * r, wz + z], size, c, pitch(a), k, g, w);
+    const seg = Math.round((2 * Math.PI * R) / (t * 1.25)), rows = Math.max(3, Math.round((half * 2) / (t * 1.5))), ring = Math.PI * 2;
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * ring;
+      for (let j = 0; j < rows; j++) {
+        const edge = j === 0 || j === rows - 1;
+        spin(a, R - 0.022 - (edge ? 0.013 : 0), ((j + 0.5) / rows) * half * 2 - half, [0.044, (ring * R) / seg * 0.985, (half * 2) / rows * 0.985], C.dark, 1.15);
+      }
+    }
+    const wall = Math.round((ring * 0.31) / (t * 1.25));
+    both((f) => {
+      for (let i = 0; i < wall; i++) {
+        const a = (i / wall) * ring;
+        spin(a, R - 0.055, f * (half - 0.004), [0.062, (ring * (R - 0.035)) / wall, 0.02], C.dark, 1);
+        spin(a, R - 0.112, f * (half - 0.012), [0.056, (ring * (R - 0.09)) / wall, 0.02], C.dark, 0.85);
+      }
+    });
+    // Tyre marking: two arcs with breaks, like the real thing.
+    const mark = Math.round((ring * (R - 0.085)) / (t * 0.95));
+    for (let i = 0; i < mark; i++) if ((i / mark) % 0.5 < 0.36) spin((i / mark) * ring, R - 0.085, s * (half + 0.008), [0.024, (ring * (R - 0.08)) / mark, 0.012], C.red, 1, 0.12);
+    const rim = 30, face = s * (half - 0.022);
+    for (let i = 0; i < rim; i++) spin((i / rim) * ring, R - 0.145, face, [0.022, (ring * (R - 0.14)) / rim, 0.04], C.metal);
+    for (let i = 0; i < 10; i++) for (const o of [-0.075, 0.075]) spin((i / 10) * ring + o, (R - 0.1) / 2, face - s * 0.012, [R - 0.2, 0.017, 0.022], C.metal, o > 0 ? 1 : 0.75);
+    for (let i = 0; i < 20; i++) for (let j = 0; j < 3; j++) spin((i / 20) * ring, 0.05 + j * 0.062, face - s * 0.055, [0.06, (ring * (0.08 + j * 0.062)) / 20, 0.015], j === 2 ? C.peach : C.dark, j === 2 ? 1 : 0.6, j === 2 ? 0.55 : 0);
+    for (let i = 0; i < 8; i++) spin((i / 8) * ring, 0.024, face + s * 0.012, [0.042, 0.03, 0.03], C.peach);
+    // Brake duct on the inner side, which does not turn.
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * ring; add([wx + Math.cos(a) * 0.12, R + Math.sin(a) * 0.12, wz - s * (half - 0.01)], [0.2, 0.062, 0.02], C.dark, pitch(a), 0.7); }
+    if (w < 2) for (let i = 0; i < 9; i++) { const a = 1.0 + (i / 8) * 1.25; add([wx + Math.cos(a) * (R + 0.045), R + Math.sin(a) * (R + 0.045), wz - s * 0.12], [0.014, 0.075, 0.11], C.dark, pitch(a), 1.35); }
+  });
+  return out;
+}
+
+function f1(budget: number): Formation {
+  const streaks = Math.min(150, Math.floor(budget * 0.025)), room = budget - streaks;
+  let t = 0.042, parts = f1Parts(t);
+  for (let i = 0; i < 8 && parts.length > room; i++) { t *= Math.max(1.02, Math.sqrt(parts.length / room) * 1.01); parts = f1Parts(t); }
+  parts.length = Math.min(parts.length, room);
+  // Neighbours in the list should be neighbours on the car, so it assembles nose to tail.
+  parts.sort((a, b) => a.p[0] - b.p[0]);
+  const u = 2 / 5.5, lift = 0.5, body = parts.length, f = make(body + streaks, 1.98, 1.15, [0.34, -0.72]);
+  parts.forEach((q, i) => {
+    put(f, i, q.p[0] * u, (q.p[1] - lift) * u, q.p[2] * u, q.s[0] * u, q.s[1] * u, q.s[2] * u, q.c, q.k, q.g);
+    f.quat.set(q.q, i * 4);
+  });
+  f.sway = 0.28; f.matte = 0.15;
+  const home = f.pos.slice(), homeQ = f.quat.slice(), turning: [number, number, number][] = [];
+  parts.forEach((q, i) => { if (q.w >= 0) { const [x, r] = F1_WHEELS[q.w]; turning.push([i, x * u, (r - lift) * u]); } });
+
   f.tele = new Uint8Array(f.n);
-  const speed = new Float32Array(streaks);
+  for (const [i] of turning) f.tele[i] = 2;
+  const speed = new Float32Array(streaks), road = -lift * u;
   for (let i = 0; i < streaks; i++) {
-    const a = rand() * Math.PI, r = 0.42 + rand() * 0.5;
+    // Air rushes past behind the car and along the road, never across the paintwork.
+    const low = i % 3 === 0, z = low ? 0.45 + rand() * 0.6 : -0.45 - rand() * 0.6;
     speed[i] = 1.8 + rand() * 2.4;
-    put(f, body + i, rand() * 4 - 2, Math.sin(a) * r * 0.7 - 0.18, Math.cos(a) * r, 0.12 + rand() * 0.25, 0.005, 0.005, rand() > 0.7 ? C.peach : C.metal, 1, 0.3);
+    put(f, body + i, rand() * 4 - 2, low ? road + rand() * 0.02 : road + rand() * 0.62, z, 0.12 + rand() * 0.25, 0.005, 0.005, rand() > 0.7 ? C.peach : C.metal, 1, 0.3);
+    f.tele[body + i] = 1;
   }
-  f.tick = (t, dt) => {
-    const a = -t * 9, co = Math.cos(a), si = Math.sin(a);
-    for (const [i, cx, cy] of spin) {
-      const x = home[i * 3] - cx, y = home[i * 3 + 1] - cy;
-      f.pos[i * 3] = cx + x * co - y * si; f.pos[i * 3 + 1] = cy + x * si + y * co;
-      setAxis(f, i, 0, 0, 1, a % (Math.PI * 2));
+  f.tick = (time, dt) => {
+    const a = -time * 7, co = Math.cos(a), si = Math.sin(a), hs = Math.sin((a % (Math.PI * 4)) / 2), hc = Math.cos((a % (Math.PI * 4)) / 2);
+    for (const [i, cx, cy] of turning) {
+      const o = i * 3, w = i * 4, x = home[o] - cx, y = home[o + 1] - cy;
+      f.pos[o] = cx + x * co - y * si; f.pos[o + 1] = cy + x * si + y * co;
+      f.quat[w + 2] = hs * homeQ[w + 3] + hc * homeQ[w + 2]; f.quat[w + 3] = hc * homeQ[w + 3] - hs * homeQ[w + 2];
     }
     for (let i = 0; i < streaks; i++) {
       const o = (body + i) * 3;
       f.pos[o] -= speed[i] * dt;
-      f.tele![body + i] = 1;
       if (f.pos[o] < -2) f.pos[o] = 2;
     }
   };
@@ -920,7 +1122,7 @@ function cat(budget: number): Formation {
   const body = f.n - whiskers;
   for (let i = 0; i < whiskers; i++) {
     const side = i % 2 ? 1 : -1, r = (i >> 1) - 1;
-    put(f, body + i, side * 0.76 * unit, (0.15 - r * 0.075 - lift) * unit, 0.42 * unit, 0.4 * unit, 0.013, 0.013, C.mid, 1.1);
+    put(f, body + i, side * 0.68 * unit, (0.15 - r * 0.075 - lift) * unit, 0.44 * unit, 0.24 * unit, 0.013, 0.013, C.mid, 1.1);
     setAxis(f, body + i, 0, 0, 1, -side * r * 0.16);
   }
 

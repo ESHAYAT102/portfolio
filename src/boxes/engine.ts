@@ -508,6 +508,7 @@ export class BoxEngine {
     if (this.calm) k = 700;
     const damp = this.calm ? 52 : 2 * Math.sqrt(k) * (0.74 + 0.26 * set), swirl = this.calm ? 0 : 26 * (1 - set);
     const decay = Math.exp(-damp * dt), grow = 1 - Math.exp(-dt * 8), turn = 1 - Math.exp(-dt * (6 + set * 16));
+    const lock = Math.min(1, Math.max(0, (this.since - 1.5) / 0.5)) ** 2;
     const falling = this.fallen > 0;
     if (falling) this.fallen = Math.max(0, this.fallen - dt);
     const drop = this.fallen > 0.9;
@@ -556,11 +557,12 @@ export class BoxEngine {
           const ex = tx - rings[h], ey = ty - rings[h + 1], e = Math.sqrt(ex * ex + ey * ey), g = (e - rings[h + 2]) / 0.13;
           if (g > -1 && g < 1) { const l = (1 - g * g) * rings[h + 3]; tz += l * 0.16; tiltY += (ex / (e + 0.01)) * g * l * 1.3; tiltX -= (ey / (e + 0.01)) * g * l * 1.3; }
         }
-        if (f.tele && f.tele[j] && this.since > 0.9) { x = tx; y = ty; z = tz; a = b = c = 0; } else {
+        if (f.tele && f.tele[j] === 1 && this.since > 0.9) { x = tx; y = ty; z = tz; a = b = c = 0; } else {
           const gx = tx - x, gy = ty - y, gz = tz - z, sw = swirl * (r - 0.5) * 2;
           a += (gx * k + gy * sw) * dt; b += (gy * k - gx * sw) * dt; c += (gz * k + Math.abs(gx) * swirl * 0.9 * (r > 0.3 ? 1 : -1)) * dt;
           a *= decay; b *= decay; c *= decay;
           x += a * dt; y += b * dt; z += c * dt;
+          if (lock && f.tele && f.tele[j] === 2) { x += (tx - x) * lock; y += (ty - y) * lock; z += (tz - z) * lock; }
         }
         for (let e = 0; e < 3; e++) s[o + e] += ((shown[i] ? f.scl[jo + e] : 0) - s[o + e]) * (this.since > 1.4 && f.tick ? 1 : grow);
         // Shortest-path blend towards the target orientation.
