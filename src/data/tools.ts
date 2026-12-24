@@ -1,5 +1,5 @@
 import {
-  siBun, siClerk, siDocker, siExpress, siFirebase, siGhostty, siGit, siGitlab, siGo, siJavascript, siLocalsend, siMongodb, siNeon, siNeovim, siNextdotjs,
+  siBun, siClerk, siDocker, siExpress, siFirebase, siGhostty, siGit, siGithub, siGitlab, siGo, siJavascript, siLocalsend, siMongodb, siNeon, siNeovim, siNextdotjs,
   siNodedotjs, siOmarchy, siPostgresql, siPython, siReact, siShadcnui, siTailwindcss, siTldraw, siTypescript, siVercel, siVite, siZedindustries, siZenbrowser,
 } from "simple-icons";
 import type { C } from "@/boxes/themes";
@@ -46,6 +46,7 @@ export const toolbox: { title: string; tools: Tool[] }[] = [
   ] },
   { title: "Shipping", tools: [
     { name: "Git", path: siGit.path, hue: "red" },
+    { name: "GitHub", path: siGithub.path, hue: "metal" },
     { name: "GitLab", path: siGitlab.path, hue: "peach", paint: (x, y) => (y < 7.6 ? "red" : Math.abs(x - 12) < (24 - y) * 0.42 ? "red" : "peach") },
     { name: "Vercel", path: siVercel.path, hue: "metal" },
     { name: "Docker", path: siDocker.path, hue: "blue" },
