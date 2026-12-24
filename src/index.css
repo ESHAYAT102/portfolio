@@ -33,11 +33,7 @@ ul { list-style: none; }
 body { min-height: 100svh; overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; }
-/* Drawn in ui/Cursor.tsx */
-:root { cursor: var(--cursor-dot, default); }
-input { cursor: text; }
-a, button { cursor: var(--cursor-ring, pointer); }
-.cursor-bit { position: fixed; z-index: 99; pointer-events: none; background: var(--hue); }
+button { cursor: pointer; }
 ::selection { background: var(--hue); color: var(--bg); }
 :focus-visible { outline: 2px solid var(--hue); outline-offset: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -50,8 +46,8 @@ a, button { cursor: var(--cursor-ring, pointer); }
 .no-gl .no-gl-only { display: block; width: 100%; height: 100%; object-fit: contain; }
 .page { position: relative; transition: opacity .5s var(--out); }
 .is-ordering .page { opacity: 0; pointer-events: none; }
-.stage { cursor: var(--cursor-dot, grab); touch-action: pan-y; }
-.stage:active, .is-ordering .room:active { cursor: var(--cursor-press, grabbing); }
+.stage { cursor: grab; touch-action: pan-y; }
+.stage:active, .is-ordering .room:active { cursor: grabbing; }
 
 /* Pixel type */
 .title { font: 400 clamp(36px, 5.2vw, 80px)/1 var(--pixel); letter-spacing: -.02em; text-wrap: balance; }
@@ -86,7 +82,7 @@ a, button { cursor: var(--cursor-ring, pointer); }
 
 /* Prompt */
 .room { position: fixed; inset: 10svh 6vw 16svh; visibility: hidden; z-index: 1; }
-.is-ordering .room { visibility: visible; cursor: var(--cursor-dot, grab); touch-action: pan-y; }
+.is-ordering .room { visibility: visible; cursor: grab; touch-action: pan-y; }
 .prompt { position: fixed; z-index: 6; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 10px; width: min(400px, 100vw - 32px); height: 48px; padding: 0 8px 0 16px; border-radius: 14px; background: color-mix(in srgb, var(--panel) 58%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 12%, transparent), 0 12px 32px rgb(0 0 0 / .22); font-size: 15px; transition: background-color .8s var(--out), width .4s var(--out); }
 .prompt:focus-within, .prompt.is-busy { width: min(480px, 100vw - 32px); }
 .prompt label { color: var(--dim); white-space: nowrap; }
@@ -118,7 +114,7 @@ a, button { cursor: var(--cursor-ring, pointer); }
 .about-copy { display: grid; gap: 1.1em; padding: 12svh 0; font-size: clamp(21px, 2vw, 32px); line-height: 1.38; letter-spacing: -.016em; text-wrap: pretty; }
 .about-stage-wrap { order: 0; }
 .about-stage { position: sticky; top: 14svh; height: 72svh; }
-.abbr { color: var(--hue); cursor: var(--cursor-ring, help); text-decoration: underline dotted color-mix(in srgb, var(--hue) 55%, transparent) 2px; text-underline-offset: .22em; }
+.abbr { color: var(--hue); cursor: help; text-decoration: underline dotted color-mix(in srgb, var(--hue) 55%, transparent) 2px; text-underline-offset: .22em; }
 .about .abbr { white-space: nowrap; }
 .hero .abbr { text-decoration-thickness: 3px; text-underline-offset: .14em; }
 .abbr-pop { position: absolute; z-index: 2; left: 0; top: 0; padding: 7px 12px; border-radius: 9px; background: var(--hue); color: var(--bg); font-size: 17px; font-weight: 400; line-height: 1.3; letter-spacing: -.005em; width: max-content; pointer-events: none; opacity: 0; transform: translateY(6px) scale(.94); transform-origin: 50% 100%; transition: opacity .1s, transform .12s ease-in; }

@@ -3,7 +3,6 @@ import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 import { boot, engine } from "@/boxes/store";
 import { flavourNames, type FlavourName } from "@/boxes/themes";
-import Cursor from "@/ui/Cursor";
 import Header from "@/ui/Header";
 import Prompt from "@/ui/Prompt";
 import Stage from "@/ui/Stage";
@@ -79,7 +78,6 @@ export default function App() {
     <ReactLenis root options={{ lerp: 0.11, anchors: true }}>
       <canvas ref={canvas} className="boxes" aria-hidden="true" />
       <VimScroll />
-      <Cursor />
       <Header flavour={flavour} setFlavour={setFlavour} />
       {home ? (
         <div className="page">
