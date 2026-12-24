@@ -12,11 +12,11 @@ export default function About() {
         </p>
         <p>
           Before code, there was MS Paint; years of drawing as a kid probably shaped my eye for design. That same curiosity eventually turned into
-          programming. These days, most of my time goes into building tools for the developer community and maybe making the world a better
+          programming. These days, most of my time goes into building tools for the developer community and making the world a better
           place, <Abbr short="ig" long="I guess" /> :)
         </p>
         <p>
-          I maintain personal <Abbr short="FOSS" long="free and open source software" /> projects. I use Arch <Abbr short="btw" long="by the way" />...
+          I use Arch <Abbr short="btw" long="by the way" />...
         </p>
       </div>
       <div className="about-stage-wrap">

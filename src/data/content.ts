@@ -61,7 +61,7 @@ export const openSource = [
 export const jobs = [
   { role: "Designer & Developer", company: "Nooreyah", from: 2021 },
   { role: "Designer & Developer", company: "Royal Baking BD", from: 2021 },
-  { role: "Open Source Engineer", company: "GitHub", from: 2025 },
+  { role: "Open Source Developer", company: "GitHub", from: 2025 },
 ];
 
 export const certificates = [
