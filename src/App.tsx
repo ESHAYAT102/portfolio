@@ -85,7 +85,7 @@ export default function App() {
           <Contact />
         </div>
       ) : <div className="page"><NotFound /></div>}
-      <Prompt setFlavour={setFlavour} />
+      <Prompt flavour={flavour} setFlavour={setFlavour} />
     </ReactLenis>
   );
 }

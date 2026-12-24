@@ -6,7 +6,7 @@ import type { FlavourName } from "@/boxes/themes";
 /** Finishes the sentence that the label starts. */
 const ideas = ["a moon", "a cat", "an f1 car", "your name", "a rubik's cube", "confetti"];
 
-export default function Prompt({ setFlavour }: { setFlavour: (f: FlavourName) => void }) {
+export default function Prompt({ flavour, setFlavour }: { flavour: FlavourName; setFlavour: (f: FlavourName) => void }) {
   const input = useRef<HTMLInputElement>(null), room = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState(""), [say, setSay] = useState(""), [help, setHelp] = useState(false), [busy, setBusy] = useState(false);
 
@@ -80,7 +80,7 @@ export default function Prompt({ setFlavour }: { setFlavour: (f: FlavourName) =>
         {help && (
           <div className="prompt-help">
             <p>Pick one, or type anything to see it spelled out</p>
-            <div>{helpful.map((h) => <button key={h} type="button" onClick={() => { setValue(h); run(h); }}>{h}</button>)}</div>
+            <div>{helpful.map((h) => (h === "theme latte" && flavour === "latte" ? "theme mocha" : h)).map((h) => <button key={h} type="button" onClick={() => { setValue(h); run(h); }}>{h}</button>)}</div>
           </div>
         )}
         <label htmlFor="order">Make</label>
