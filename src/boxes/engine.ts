@@ -296,15 +296,16 @@ export class BoxEngine {
       if (!m.on) { m.sx = e.clientX; m.sy = e.clientY; }
       m.on = e.pointerType !== "touch" || this.dragging; m.x = e.clientX; m.y = e.clientY; m.power = 1; this.still = 0;
     });
-    let downAt = 0, dx = 0, dy = 0;
+    let downAt = 0, dx = 0, dy = 0, pressed = false;
     on("pointerdown", (e) => {
       const t = e.target as Element;
       if (!t.closest?.("[data-stage]") || t.closest("a,button,input")) return;
-      this.dragging = true; this.mouse.x = dx = e.clientX; this.mouse.y = dy = e.clientY; downAt = performance.now(); this.still = 0;
+      // Some shapes are scenery: they burst when clicked but cannot be turned.
+      pressed = true; this.dragging = !t.closest("[data-still]"); this.mouse.x = dx = e.clientX; this.mouse.y = dy = e.clientY; downAt = performance.now(); this.still = 0;
     });
     const up = (e: PointerEvent) => {
-      if (this.dragging && performance.now() - downAt < 260 && Math.hypot(e.clientX - dx, e.clientY - dy) < 8) this.poke(e.clientX, e.clientY);
-      this.dragging = false;
+      if (pressed && e.type === "pointerup" && performance.now() - downAt < 260 && Math.hypot(e.clientX - dx, e.clientY - dy) < 8) this.poke(e.clientX, e.clientY);
+      pressed = this.dragging = false;
       if (e.pointerType === "touch") this.mouse.on = false;
     };
     on("pointerup", up); on("pointercancel", up);

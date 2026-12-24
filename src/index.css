@@ -211,8 +211,8 @@ button { cursor: pointer; }
 /* Contact */
 .contact { position: relative; min-height: 100svh; display: grid; grid-template: 1fr auto / minmax(0, 1fr); padding: 88px var(--edge) 92px; overflow: clip; }
 /* The sky fills the whole footer; the words float in front and let the pointer through. */
-/* Scenery, not a toy: it cannot be dragged around. */
-.contact-stage { position: absolute; inset: 0; pointer-events: none; }
+.contact-stage { position: absolute; inset: 0; }
+.contact-stage, .contact-stage:active { cursor: default; }
 .contact-copy { place-self: center; display: grid; gap: 12px; justify-items: center; text-align: center; }
 .contact-copy, .contact-foot { position: relative; pointer-events: none; }
 .contact a { pointer-events: auto; }

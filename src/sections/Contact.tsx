@@ -13,7 +13,7 @@ export default function Contact() {
   }, []);
 
   return (
-    <footer id="contact" ref={ref} className="contact" data-tone="accent">
+    <footer id="contact" ref={ref} className="contact" data-tone="accent" data-still>
       <Stage id="contact" shape={`plane:${aspect}`} className="contact-stage" />
       <div className="contact-copy">
         <h2>Fold it, throw it, I'll catch it.</h2>
