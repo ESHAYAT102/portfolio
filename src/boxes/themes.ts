@@ -37,12 +37,14 @@ export const flavourNames = Object.keys(flavours) as FlavourName[];
 
 /** Colour slots a box can be painted with. */
 export const C = {
-  metal: 0, mauve: 1, blue: 2, teal: 3, green: 4, yellow: 5, peach: 6, red: 7, dark: 8, white: 9, mid: 10,
+  metal: 0, mauve: 1, blue: 2, teal: 3, green: 4, yellow: 5, peach: 6, red: 7, dark: 8, white: 9, mid: 10, soil: 11, stone: 12,
 } as const;
 
 export function paints(f: Flavour): string[] {
   return [
     f.dark ? "#b4bcdc" : "#a3a9c0", f.mauve, f.blue, f.teal, f.green, f.yellow, f.peach, f.red,
     f.dark ? "#34343f" : "#5c5f77", "#eef0fb", f.dark ? "#6a6c7e" : "#8c8fa1",
+    // Dirt is dirt in every flavour.
+    "#80583a", "#85817c",
   ];
 }

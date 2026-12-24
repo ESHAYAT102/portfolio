@@ -885,7 +885,7 @@ function grass(budget: number): Formation {
     size: [2, 2, 2], sdf: (x, y, z) => box(x, y, z, 0.99, 0.99, 0.99),
     paint: (x, y, z) => {
       const p = (v: number) => Math.floor((v + 1) * 7.99), n = noise(p(x), p(y), p(z)), drip = 11 + Math.floor(noise(p(x), 3, p(z)) * 3);
-      return p(y) > drip ? [C.green, 0.75 + n * 0.4] : [n > 0.88 ? C.mid : C.peach, n > 0.88 ? 0.9 : 0.35 + n * 0.32];
+      return p(y) > drip ? [C.green, 0.75 + n * 0.4] : [n > 0.88 ? C.stone : C.soil, n > 0.88 ? 0.9 : 0.6 + n * 0.6];
     },
   }, budget, [0.5, -0.75]);
   f.w = f.h = 3.1; f.spin = 0.25; f.matte = 0.6;
