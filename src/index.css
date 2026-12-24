@@ -117,7 +117,7 @@ button { cursor: pointer; }
 .photos-stage { min-height: 0; }
 .photos-bar { display: grid; grid-template-columns: 1fr minmax(0, 34em) 1fr; align-items: end; gap: 24px; font-size: 16px; }
 .photos-bar .title { font-size: clamp(30px, 3vw, 48px); }
-.photos-bar .link { justify-self: end; }
+.photos-bar .link { justify-self: end; white-space: nowrap; }
 .photos-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
 .photos-names button { padding: 4px 0; color: var(--dim); opacity: .65; transition: opacity .3s, color .3s; }
 .photos-names button:hover { opacity: 1; }
@@ -256,6 +256,8 @@ button { cursor: pointer; }
 
 /* Phones only have room for one swatch: the next flavour, so tapping it cycles through them. */
 @media (max-width: 479px) {
+  .photos { padding-bottom: 56px; }
+  .photos-bar .link { grid-column: 1 / -1; order: 4; justify-self: start; padding: 8px 0; }
   .header nav { gap: 16px; }
   .flavours button { display: none; width: 28px; }
   .flavours button[aria-pressed="true"] + button, .flavours:has(:last-child[aria-pressed="true"]) button:first-child { display: grid; }
