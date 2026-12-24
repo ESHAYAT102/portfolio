@@ -3,7 +3,7 @@ export const links = {
   github: "https://get.eshayat.com/@github",
   gitlab: "https://gitlab.eshayat.com/eshayat",
   x: "https://x.com/Esh_ayat",
-  gallery: "https://gitlab.eshayat.com/eshayat/gallery",
+  gallery: "https://github.com/ESHAYAT102/gallery",
 };
 
 export const loves = [
