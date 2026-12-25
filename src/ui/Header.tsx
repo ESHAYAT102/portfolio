@@ -13,7 +13,7 @@ export function Logo() {
   );
 }
 
-const navs = ["Glass", "Solid", "Island", "Split"];
+const navs = ["Blur", "Blur + fade", "Soft fade", "Pixels"];
 
 /** Temporary: try the navbar candidates. `?nav=1..4` opens one directly. */
 function NavPicker() {
@@ -58,6 +58,7 @@ export default function Header({ flavour, setFlavour }: { flavour: FlavourName; 
   return (
     <>
     <header className={`header ${away ? "is-away" : ""}`}>
+      <div className="header-fade" aria-hidden="true"><i /><i /><i /><i /><i /></div>
       <a href="/" className="header-logo"><Logo /></a>
       <nav aria-label="Main">
         {sections.map(([name, id]) => <a key={id} href={`/#${id}`} onClick={(e) => go(e, id)}>{name}</a>)}
