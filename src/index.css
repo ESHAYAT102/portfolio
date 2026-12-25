@@ -65,7 +65,7 @@ button { cursor: pointer; }
 /* Header */
 .header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 32px; padding: 20px var(--edge); font-size: 15px; pointer-events: none; transition: transform .5s var(--out); }
 .header.is-away:not(:has(:focus-visible)) { transform: translateY(-100%); }
-.header::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -20px; background: linear-gradient(var(--bg) 45%, transparent); }
+.header::before { content: ""; position: absolute; z-index: -1; inset: 0; }
 .header > * { pointer-events: auto; }
 .header-logo { display: block; padding: 8px 0; margin-right: auto; }
 .logo { display: block; height: 21px; width: 102px; }
@@ -267,6 +267,37 @@ button { cursor: pointer; }
   .header nav { gap: 10px; }
   .header .logo { width: 63px; height: 13px; }
 }
+
+/* Navbar candidates, until one is picked. 1 Glass, 2 Solid, 3 Island, 4 Split. */
+[data-nav="1"] .header, [data-nav="2"] .header { padding-block: 10px; }
+[data-nav="1"] .header::before { background: color-mix(in srgb, var(--bg) 62%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 1px 0 color-mix(in srgb, var(--fg) 12%, transparent); }
+[data-nav="2"] .header::before { background: var(--bg); box-shadow: 0 1px 0 var(--rule); }
+[data-nav="3"] .header { inset: 14px 0 auto; width: fit-content; max-width: calc(100vw - 24px); margin: 0 auto; padding: 5px 14px 5px 20px; }
+[data-nav="3"] .header::before { border-radius: 14px; background: var(--panel); box-shadow: 0 0 0 1px var(--rule), 0 8px 24px rgb(0 0 0 / .28); }
+[data-nav="3"] .header nav a { color: var(--fg); }
+[data-nav="3"] .header.is-away:not(:has(:focus-visible)) { transform: translateY(calc(-100% - 28px)); }
+[data-nav="4"] .header { gap: 0; padding: 14px calc(var(--edge) - 14px); }
+[data-nav="4"] .header::before { display: none; }
+[data-nav="4"] .header > * { display: flex; align-items: center; height: 44px; background: var(--panel); }
+[data-nav="4"] .header-logo { padding: 0 14px; border-radius: 12px; }
+[data-nav="4"] .header nav { padding-left: 16px; border-radius: 12px 0 0 12px; }
+[data-nav="4"] .header nav a { color: var(--fg); }
+[data-nav="4"] .flavours { padding: 0 8px 0 20px; border-radius: 0 12px 12px 0; }
+@media (max-width: 479px) {
+  [data-nav="4"] .header { padding: 10px; }
+  [data-nav="4"] .header-logo { padding: 0 10px; }
+  [data-nav="4"] .header nav { padding-left: 12px; }
+  [data-nav="4"] .flavours { padding: 0 6px 0 8px; }
+}
+@media (max-width: 359px) {
+  [data-nav="3"] .header { padding: 5px 8px 5px 12px; }
+  [data-nav="4"] .header-logo { padding: 0 8px; }
+  [data-nav="4"] .header nav { padding-left: 10px; }
+  [data-nav="4"] .flavours { padding: 0 2px 0 4px; }
+}
+.nav-picker { position: fixed; z-index: 6; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--panel); color: var(--fg); font-size: 14px; box-shadow: 0 0 0 1px var(--rule); white-space: nowrap; }
+.nav-picker button { padding: 8px 12px; border-radius: 8px; }
+.nav-picker [aria-pressed="true"] { background: var(--hue); color: var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
