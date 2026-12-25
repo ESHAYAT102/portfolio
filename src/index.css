@@ -66,11 +66,19 @@ button { cursor: pointer; }
 .header { --fade: 150px; position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 32px; padding: 20px var(--edge); font-size: 15px; pointer-events: none; transition: transform .5s var(--out); }
 .header.is-away:not(:has(:focus-visible)) { transform: translateY(calc(-1 * var(--fade))); }
 .header > * { pointer-events: auto; }
+/* The page blurs as it passes under the navbar: three layers, each stronger and shorter than the last, over a light tint. */
+.header-fade { position: absolute; z-index: -1; inset: 0 0 auto; height: var(--fade); }
+.header > .header-fade { pointer-events: none; }
+.header-fade i { position: absolute; inset: 0; -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b)); -webkit-mask-image: linear-gradient(#000 var(--from), transparent var(--to)); mask-image: linear-gradient(#000 var(--from), transparent var(--to)); }
+.header-fade i:nth-child(1) { --b: 2px; --from: 66%; --to: 100%; }
+.header-fade i:nth-child(2) { --b: 6px; --from: 38%; --to: 74%; }
+.header-fade i:nth-child(3) { --b: 14px; --from: 14%; --to: 48%; }
+.header-fade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--bg) 45%, transparent) 0%, color-mix(in srgb, var(--bg) 43%, transparent) 28%, color-mix(in srgb, var(--bg) 38%, transparent) 42%, color-mix(in srgb, var(--bg) 29%, transparent) 54%, color-mix(in srgb, var(--bg) 19%, transparent) 66%, color-mix(in srgb, var(--bg) 9%, transparent) 78%, color-mix(in srgb, var(--bg) 3%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }
 .header-logo { display: block; padding: 8px 0; margin-right: auto; }
 .logo { display: block; height: 21px; width: 102px; }
 .header nav { display: flex; gap: 24px; white-space: nowrap; }
-.header nav a { padding: 8px 0; color: var(--dim); transition: color .2s; }
-.header nav a:hover { color: var(--fg); }
+.header nav a { padding: 8px 0; color: var(--fg); text-decoration: underline transparent 1px; text-underline-offset: .3em; transition: text-decoration-color .2s; }
+.header nav a:hover { text-decoration-color: currentColor; }
 .flavours { display: flex; }
 .flavours button { width: 28px; height: 36px; display: grid; place-items: center; }
 .flavours button::before { content: ""; width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(135deg, var(--swatch) 50%, var(--dot) 50%); box-shadow: 0 0 0 1px var(--rule); transition: transform .3s var(--out); }
@@ -206,7 +214,7 @@ button { cursor: pointer; }
 .missing h1 { font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
 
 @media (max-width: 899px) {
-  .header { gap: 12px; padding: 12px var(--edge); }
+  .header { --fade: 125px; gap: 12px; padding: 12px var(--edge); }
   .hero { padding: 72px var(--edge) 40px; }
   .hero-copy { grid-template-columns: 1fr; }
   .hero-side { justify-self: start; font-size: 16px; }
@@ -266,26 +274,6 @@ button { cursor: pointer; }
   .header nav { gap: 10px; }
   .header .logo { width: 63px; height: 13px; }
 }
-
-/* Navbar gradient candidates, until one is picked. 1 Blur, 2 Blur and fade, 3 Soft fade, 4 Pixels.
-   The blur is three layers, each stronger and shorter than the last, so it builds up towards the top. */
-.header-fade { position: absolute; z-index: -1; inset: 0 0 auto; height: var(--fade); }
-.header > .header-fade, .header-fade i { pointer-events: none; }
-.header-fade i { position: absolute; inset: 0; display: none; }
-[data-nav="1"] .header-fade i, [data-nav="2"] .header-fade i { display: block; -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b)); -webkit-mask-image: linear-gradient(#000 var(--from), transparent var(--to)); mask-image: linear-gradient(#000 var(--from), transparent var(--to)); }
-.header-fade i:nth-child(1) { --b: 2px; --from: 66%; --to: 100%; }
-.header-fade i:nth-child(2) { --b: 6px; --from: 38%; --to: 74%; }
-.header-fade i:nth-child(3) { --b: 14px; --from: 14%; --to: 48%; }
-.header-fade::after { content: ""; position: absolute; inset: 0; }
-[data-nav="1"] .header-fade::after { background: linear-gradient(color-mix(in srgb, var(--bg) 45%, transparent) 0%, color-mix(in srgb, var(--bg) 43%, transparent) 28%, color-mix(in srgb, var(--bg) 38%, transparent) 42%, color-mix(in srgb, var(--bg) 29%, transparent) 54%, color-mix(in srgb, var(--bg) 19%, transparent) 66%, color-mix(in srgb, var(--bg) 9%, transparent) 78%, color-mix(in srgb, var(--bg) 3%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }
-[data-nav="2"] .header-fade::after { background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 28%, color-mix(in srgb, var(--bg) 74%, transparent) 42%, color-mix(in srgb, var(--bg) 56%, transparent) 54%, color-mix(in srgb, var(--bg) 37%, transparent) 66%, color-mix(in srgb, var(--bg) 18%, transparent) 78%, color-mix(in srgb, var(--bg) 6%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }
-[data-nav="3"] .header-fade::after { background: linear-gradient(color-mix(in srgb, var(--bg) 100%, transparent) 0%, color-mix(in srgb, var(--bg) 96%, transparent) 28%, color-mix(in srgb, var(--bg) 84%, transparent) 42%, color-mix(in srgb, var(--bg) 64%, transparent) 54%, color-mix(in srgb, var(--bg) 42%, transparent) 66%, color-mix(in srgb, var(--bg) 21%, transparent) 78%, color-mix(in srgb, var(--bg) 7%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }
-[data-nav="4"] .header-fade::after { background: var(--bg); --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 25' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h8v1h-8zM0 1h8v1h-8zM0 2h8v1h-8zM0 3h8v1h-8zM0 4h8v1h-8zM0 5h8v1h-8zM0 6h8v1h-8zM0 7h8v1h-8zM0 8h8v1h-8zM0 9h8v1h-8zM0 10h8v1h-8zM1 11h3v1h-3zM5 11h1v1h-1zM7 11h1v1h-1zM0 12h8v1h-8zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h2v1h-2zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM0 16h3v1h-3zM4 16h1v1h-1zM6 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM2 22h1v1h-1zM6 22h1v1h-1zM0 24h1v1h-1zM4 24h1v1h-1z'/%3E%3C/svg%3E") 0 0 / 48px 150px repeat-x; -webkit-mask: var(--dither); mask: var(--dither); }
-[data-nav="1"] .header nav a { color: var(--fg); }
-@media (max-width: 899px) { .header { --fade: 125px; } [data-nav="4"] .header-fade::after { -webkit-mask-size: 40px 125px; mask-size: 40px 125px; } }
-.nav-picker { position: fixed; z-index: 6; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--panel); color: var(--fg); font-size: 14px; box-shadow: 0 0 0 1px var(--rule); white-space: nowrap; }
-.nav-picker button { padding: 8px 12px; border-radius: 8px; }
-.nav-picker [aria-pressed="true"] { background: var(--hue); color: var(--bg); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
