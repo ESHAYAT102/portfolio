@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Stage from "@/ui/Stage";
 import Pixel from "@/ui/Pixel";
-import { useNearestRow } from "@/ui/hooks";
+import { useNarrowLayout, useNearestRow } from "@/ui/hooks";
 import { withEngine } from "@/boxes/store";
 import { projects } from "@/data/content";
 
 export default function Projects() {
   const list = useRef<HTMLUListElement>(null);
-  const [line] = useState(() => (window.innerWidth < 900 ? 0.68 : 0.5));
+  const line = useNarrowLayout() ? 0.68 : 0.5;
   const { row: at, past } = useNearestRow(list, line);
   useEffect(() => {
     const el = list.current;

@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import Stage from "@/ui/Stage";
 import Pixel from "@/ui/Pixel";
-import { useNearestRow } from "@/ui/hooks";
+import { useNarrowLayout, useNearestRow } from "@/ui/hooks";
 import { openSource } from "@/data/content";
 
 const first = Math.max(0, openSource.findIndex((o) => o.name === "Orbit"));
 
 export default function OpenSource() {
   // Pointers pick a row by hovering; on phones, scrolling does it.
-  const list = useRef<HTMLUListElement>(null), [scrolls] = useState(() => window.innerWidth < 900);
+  const list = useRef<HTMLUListElement>(null), scrolls = useNarrowLayout();
   const [picked, setAt] = useState(first), { row, past } = useNearestRow(list, 0.64), at = scrolls ? row : picked;
 
-  // Every visit to the section starts on the same shape.
+  // Keep keyboard selection when the layout changes under a focused link.
   useEffect(() => {
-    const seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setAt(first); });
-    seen.observe(list.current!);
+    const el = list.current!;
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && !el.contains(document.activeElement)) setAt(first);
+    });
+    seen.observe(el);
     return () => seen.disconnect();
   }, []);
 

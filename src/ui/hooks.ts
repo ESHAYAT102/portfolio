@@ -1,4 +1,14 @@
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
+
+// Match the single-column layout in index.css, including after rotation or resize.
+const narrow = window.matchMedia("(max-width: 899px)");
+function subscribeLayout(update: () => void) {
+  narrow.addEventListener("change", update);
+  return () => narrow.removeEventListener("change", update);
+}
+export function useNarrowLayout() {
+  return useSyncExternalStore(subscribeLayout, () => narrow.matches);
+}
 
 /** Which of `count` steps a tall section has been scrolled to. */
 export function useScrollStep(ref: RefObject<HTMLElement | null>, count: number) {
