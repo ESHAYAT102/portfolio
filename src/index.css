@@ -10,8 +10,6 @@
 @property --hue { syntax: "<color>"; inherits: true; initial-value: #cba6f7; }
 
 :root[data-flavour="mocha"] { color-scheme: dark; --base: #1e1e2e; --night: #11111b; --text: #cdd6f4; --subtext: #a6adc8; --line: #45475a; --raised: #313244; --accent: #cba6f7; --on-accent: #11111b; --c-mauve: #cba6f7; --c-blue: #89b4fa; --c-teal: #94e2d5; --c-green: #a6e3a1; --c-yellow: #f9e2af; --c-peach: #fab387; --c-red: #f38ba8; --c-metal: #cdd6f4; --c-rose: #f29bb2; }
-:root[data-flavour="macchiato"] { color-scheme: dark; --base: #24273a; --night: #181926; --text: #cad3f5; --subtext: #a5adcb; --line: #494d64; --raised: #363a4f; --accent: #c6a0f6; --on-accent: #181926; --c-mauve: #c6a0f6; --c-blue: #8aadf4; --c-teal: #8bd5ca; --c-green: #a6da95; --c-yellow: #eed49f; --c-peach: #f5a97f; --c-red: #ed8796; --c-metal: #cad3f5; --c-rose: #f29bb2; }
-:root[data-flavour="frappe"] { color-scheme: dark; --base: #303446; --night: #232634; --text: #c6d0f5; --subtext: #a5adce; --line: #51576d; --raised: #414559; --accent: #ca9ee6; --on-accent: #232634; --c-mauve: #ca9ee6; --c-blue: #8caaee; --c-teal: #81c8be; --c-green: #a6d189; --c-yellow: #e5c890; --c-peach: #ef9f76; --c-red: #e78284; --c-metal: #c6d0f5; --c-rose: #f29bb2; }
 :root[data-flavour="latte"] { color-scheme: light; --base: #eff1f5; --night: #11111b; --text: #4c4f69; --subtext: #5c5f77; --line: #bcc0cc; --raised: #ccd0da; --accent: #8839ef; --on-accent: #ffffff; --c-mauve: #8839ef; --c-blue: #1e66f5; --c-teal: #179299; --c-green: #40a02b; --c-yellow: #df8e1d; --c-peach: #fe640b; --c-red: #d20f39; --c-metal: #4c4f69; --c-rose: #f29bb2; }
 
 :root {
@@ -261,13 +259,13 @@ button { cursor: pointer; }
   .certs-list { order: 2; }
 }
 
-/* Phones only have room for one swatch: the next flavour, so tapping it cycles through them. */
+/* Phones only have room for one swatch: the other flavour, so tapping it switches. */
 @media (max-width: 479px) {
   .photos { padding-bottom: 56px; }
   .photos-bar .link { grid-column: 1 / -1; order: 4; justify-self: start; padding: 8px 0; }
   .header nav { gap: 16px; }
-  .flavours button { display: none; width: 28px; }
-  .flavours button[aria-pressed="true"] + button, .flavours:has(:last-child[aria-pressed="true"]) button:first-child { display: grid; }
+  .flavours button { width: 28px; }
+  .flavours button[aria-pressed="true"] { display: none; }
 }
 @media (max-width: 359px) {
   .header { gap: 8px; font-size: 14px; }
