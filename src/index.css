@@ -268,16 +268,14 @@ button { cursor: pointer; }
 }
 
 /* Navbar gradient candidates, until one is picked. 1 Blur, 2 Blur and fade, 3 Soft fade, 4 Pixels.
-   The blur is five layers, each stronger and shorter than the last, so it builds up towards the top. */
+   The blur is three layers, each stronger and shorter than the last, so it builds up towards the top. */
 .header-fade { position: absolute; z-index: -1; inset: 0 0 auto; height: var(--fade); }
 .header > .header-fade, .header-fade i { pointer-events: none; }
 .header-fade i { position: absolute; inset: 0; display: none; }
 [data-nav="1"] .header-fade i, [data-nav="2"] .header-fade i { display: block; -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b)); -webkit-mask-image: linear-gradient(#000 var(--from), transparent var(--to)); mask-image: linear-gradient(#000 var(--from), transparent var(--to)); }
-.header-fade i:nth-child(1) { --b: 1px; --from: 78%; --to: 100%; }
-.header-fade i:nth-child(2) { --b: 2px; --from: 62%; --to: 88%; }
-.header-fade i:nth-child(3) { --b: 4px; --from: 46%; --to: 74%; }
-.header-fade i:nth-child(4) { --b: 8px; --from: 30%; --to: 60%; }
-.header-fade i:nth-child(5) { --b: 16px; --from: 14%; --to: 46%; }
+.header-fade i:nth-child(1) { --b: 2px; --from: 66%; --to: 100%; }
+.header-fade i:nth-child(2) { --b: 6px; --from: 38%; --to: 74%; }
+.header-fade i:nth-child(3) { --b: 14px; --from: 14%; --to: 48%; }
 .header-fade::after { content: ""; position: absolute; inset: 0; }
 [data-nav="1"] .header-fade::after { background: linear-gradient(color-mix(in srgb, var(--bg) 45%, transparent) 0%, color-mix(in srgb, var(--bg) 43%, transparent) 28%, color-mix(in srgb, var(--bg) 38%, transparent) 42%, color-mix(in srgb, var(--bg) 29%, transparent) 54%, color-mix(in srgb, var(--bg) 19%, transparent) 66%, color-mix(in srgb, var(--bg) 9%, transparent) 78%, color-mix(in srgb, var(--bg) 3%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }
 [data-nav="2"] .header-fade::after { background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 28%, color-mix(in srgb, var(--bg) 74%, transparent) 42%, color-mix(in srgb, var(--bg) 56%, transparent) 54%, color-mix(in srgb, var(--bg) 37%, transparent) 66%, color-mix(in srgb, var(--bg) 18%, transparent) 78%, color-mix(in srgb, var(--bg) 6%, transparent) 89%, color-mix(in srgb, var(--bg) 0%, transparent) 100%); }

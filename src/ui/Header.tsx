@@ -58,7 +58,7 @@ export default function Header({ flavour, setFlavour }: { flavour: FlavourName; 
   return (
     <>
     <header className={`header ${away ? "is-away" : ""}`}>
-      <div className="header-fade" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      <div className="header-fade" aria-hidden="true"><i /><i /><i /></div>
       <a href="/" className="header-logo"><Logo /></a>
       <nav aria-label="Main">
         {sections.map(([name, id]) => <a key={id} href={`/#${id}`} onClick={(e) => go(e, id)}>{name}</a>)}
