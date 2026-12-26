@@ -9,16 +9,21 @@ const first = Math.max(0, openSource.findIndex((o) => o.name === "Orbit"));
 export default function OpenSource() {
   // Pointers pick a row by hovering; on phones, scrolling does it.
   const list = useRef<HTMLUListElement>(null), scrolls = useNarrowLayout();
-  const [picked, setAt] = useState(first), { row, past } = useNearestRow(list, 0.64), at = scrolls ? row : picked;
+  const [picked, setAt] = useState(first), { row, past } = useNearestRow(list, 0.64, scrolls), at = scrolls ? row : picked;
 
-  // Keep keyboard selection when the layout changes under a focused link.
+  // Every visit starts on the same shape, unless the keyboard is still on a row.
   useEffect(() => {
     const el = list.current!;
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting && !el.contains(document.activeElement)) setAt(first);
-    });
+    let visible = false;
+    const rest = () => {
+      const focused = [...el.children].findIndex((c) => c.querySelector(":focus-visible"));
+      setAt(focused < 0 ? first : focused);
+    };
+    const leave = () => { if (!visible) rest(); };
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; leave(); });
     seen.observe(el);
-    return () => seen.disconnect();
+    el.addEventListener("focusout", leave);
+    return () => { seen.disconnect(); el.removeEventListener("focusout", leave); };
   }, []);
 
   return (
