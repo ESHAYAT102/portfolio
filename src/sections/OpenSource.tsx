@@ -1,21 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import Stage from "@/ui/Stage";
 import Pixel from "@/ui/Pixel";
-import { useNearestRow } from "@/ui/hooks";
+import { useNarrowLayout, useNearestRow } from "@/ui/hooks";
 import { openSource } from "@/data/content";
 
 const first = Math.max(0, openSource.findIndex((o) => o.name === "Orbit"));
 
 export default function OpenSource() {
   // Pointers pick a row by hovering; on phones, scrolling does it.
-  const list = useRef<HTMLUListElement>(null), [scrolls] = useState(() => window.innerWidth < 900);
-  const [picked, setAt] = useState(first), { row, past } = useNearestRow(list, 0.64), at = scrolls ? row : picked;
+  const list = useRef<HTMLUListElement>(null), scrolls = useNarrowLayout();
+  const [picked, setAt] = useState(first), { row, past } = useNearestRow(list, 0.64, scrolls), at = scrolls ? row : picked;
 
-  // Every visit to the section starts on the same shape.
+  // Every visit starts on the same shape, unless the keyboard is still on a row.
   useEffect(() => {
-    const seen = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setAt(first); });
-    seen.observe(list.current!);
-    return () => seen.disconnect();
+    const el = list.current!;
+    let visible = false;
+    const rest = () => {
+      const focused = [...el.children].findIndex((c) => c.querySelector(":focus-visible"));
+      setAt(focused < 0 ? first : focused);
+    };
+    const leave = () => { if (!visible) rest(); };
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; leave(); });
+    seen.observe(el);
+    el.addEventListener("focusout", leave);
+    return () => { seen.disconnect(); el.removeEventListener("focusout", leave); };
   }, []);
 
   return (
